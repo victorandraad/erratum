@@ -15,6 +15,30 @@ chamada, porque alias não persiste entre chamadas de shell do agente:
 O projeto sai do nome da raiz do git; fora de um repositório, passe `--project <nome>`. Todo
 comando aceita `--json`. Texto longo entra por stdin com `-`.
 
+## Hook automático (sessão)
+
+Um hook PostToolUse já consulta o erratum sozinho a cada Bash que falha e injeta a correção
+conhecida no contexto, quando existe uma com confiança (assinatura exata ou match forte). Sem
+correção confiável, o hook fica em silêncio: não é preciso rodar `erratum find` à mão depois de
+toda falha. A consulta do hook registra uma pista com `task` no formato `hook-sessao:<session_id>`
+(serve pra medir: ver query abaixo).
+
+Quando você resolver um erro que o hook sinalizou (ou não sinalizou), registre o `fix` com
+`--task hook-sessao:<session_id>` da sessão atual: isso fecha o `desfecho` da pista como
+"resolveu" automaticamente. Se não resolveu com a sugestão do hook, registre o fix do jeito que
+resolveu de verdade; a pista antiga fica aberta como sinal de que a sugestão não bastou.
+
+```sh
+erratum fix "<erro>" "<causa + o que fazer>" --task "hook-sessao:<session_id>" --ref <hash>
+```
+
+Medir leituras do hook (pistas por origem/dia):
+
+```sh
+sqlite3 ~/.local/state/erratum/ledger.db \
+  "select date(ts) as dia, count(*) from pistas where task like 'hook-sessao:%' group by dia order by dia desc;"
+```
+
 ## Os três momentos
 
 **1. Falhou: registre ANTES de investigar.** Cole o erro cru (a linha que importa, não o log todo).
