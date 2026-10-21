@@ -8,6 +8,7 @@ import subprocess
 import sys
 import unicodedata
 from abc import ABC, abstractmethod
+from dataclasses import replace
 
 from erratum.dominio import Achado, Assinatura
 from erratum.idioma import t
@@ -20,7 +21,7 @@ def _dobrar(texto):
 
 class Buscador(ABC):
     @abstractmethod
-    def buscar(self, texto, n):
+    def buscar(self, texto, n, incluir_esteira=False):
         raise NotImplementedError
 
 
@@ -29,7 +30,7 @@ class BuscaPorAssinatura(Buscador):
         self._erros = erros
         self._correcoes = correcoes
 
-    def buscar(self, texto, n):
+    def buscar(self, texto, n, incluir_esteira=False):
         valor = Assinatura(texto).valor
         erros = self._erros.por_assinatura(valor)
         correcoes = self._correcoes.por_assinatura(valor)
@@ -112,7 +113,12 @@ class BuscaFTS(Buscador):
         num = sum(idfs[t] for t in termos if t in tokens)
         return num / denom
 
-    def buscar(self, texto, n):
+    @staticmethod
+    def _termos_em_comum(linha, termos):
+        tokens = set(re.findall(r"\w+", _dobrar(linha)))
+        return sum(1 for t in termos if t in tokens)
+
+    def buscar(self, texto, n, incluir_esteira=False):
         consulta = self.consulta(texto)
         if not consulta:
             return []
@@ -120,14 +126,25 @@ class BuscaFTS(Buscador):
         try:
             idfs = self._idf(termos)
             tabela = self._tabela
+            filtro_esteira = (
+                ""
+                if incluir_esteira
+                else (
+                    " AND (lf.src NOT LIKE 'error:%%' OR e.origem IS NULL"
+                    " OR e.origem != 'esteira')"
+                )
+            )
             linhas = self._banco.consultar(
                 """
-                SELECT signature, text, note, src, bm25(%s) AS rank
-                FROM %s
-                WHERE %s MATCH ?
-                ORDER BY rank, rowid
+                SELECT lf.signature AS signature, lf.text AS text,
+                       lf.note AS note, lf.src AS src, bm25(%s) AS rank
+                FROM %s AS lf
+                LEFT JOIN errors AS e
+                    ON lf.src LIKE 'error:%%' AND e.id = CAST(substr(lf.src, 7) AS INTEGER)
+                WHERE %s MATCH ?%s
+                ORDER BY rank, lf.rowid
                 """
-                % (tabela, tabela, tabela),
+                % (tabela, tabela, tabela, filtro_esteira),
                 (consulta,),
             )
         except sqlite3.OperationalError:
@@ -141,6 +158,7 @@ class BuscaFTS(Buscador):
             nota = linha["note"] or ""
             corpo = " ".join((assinatura, texto_linha, nota))
             cob = self._cobertura(corpo, termos, idfs)
+            comuns = self._termos_em_comum(corpo, termos)
             if assinatura not in indice:
                 indice[assinatura] = len(grupos)
                 grupos.append(
@@ -149,6 +167,7 @@ class BuscaFTS(Buscador):
                         "pontuacao": linha["rank"],
                         "texto": texto_linha,
                         "cobertura": cob,
+                        "comuns": comuns,
                         "src": linha["src"] or "",
                         "note": nota,
                     }
@@ -157,18 +176,27 @@ class BuscaFTS(Buscador):
             grupo = grupos[indice[assinatura]]
             if cob > grupo["cobertura"]:
                 grupo["cobertura"] = cob
+            if comuns > grupo["comuns"]:
+                grupo["comuns"] = comuns
             if not grupo["texto"] and texto_linha:
                 grupo["texto"] = texto_linha
+        # exige pelo menos 2 termos nao-stopword em comum (ou todos, se a
+        # consulta tiver so 1) pra nao casar por uma unica palavra generica
+        minimo = min(2, len(termos))
         achados = []
         for grupo in grupos[:n]:
-            achado = self._achado_de(grupo)
+            grupo["comuns_suficientes"] = grupo["comuns"] >= minimo
+            achado = self._achado_de(grupo, grupo["comuns_suficientes"])
             if achado is not None:
                 achados.append(achado)
         return achados
 
-    def _achado_de(self, grupo):
+    def _achado_de(self, grupo, comuns_suficientes=True):
         if self._montar is not None:
-            return self._montar(grupo)
+            achado = self._montar(grupo)
+            if achado is not None:
+                achado = replace(achado, comuns=1 if comuns_suficientes else 0)
+            return achado
         pontuacao = grupo["pontuacao"]
         return Achado(
             origem="fts",
@@ -179,6 +207,7 @@ class BuscaFTS(Buscador):
             ),
             pontuacao=0.0 if pontuacao is None else float(pontuacao),
             cobertura=grupo["cobertura"],
+            comuns=1 if comuns_suficientes else 0,
         )
 
 
@@ -188,7 +217,7 @@ class BuscaExterna(Buscador):
         self._aviso = sys.stderr if aviso is None else aviso
         self.timeout = timeout
 
-    def buscar(self, texto, n):
+    def buscar(self, texto, n, incluir_esteira=False):
         try:
             comando = self._comando or ""
             if not comando.strip():
@@ -232,13 +261,15 @@ class BuscaEmCascata(Buscador):
     def __init__(self, buscadores):
         self._buscadores = list(buscadores)
 
-    def buscar(self, texto, n):
+    def buscar(self, texto, n, incluir_esteira=False):
         vistos = set()
         resultado = []
         for buscador in self._buscadores:
             if len(resultado) >= n:
                 return resultado
-            for achado in buscador.buscar(texto, n + len(vistos)):
+            for achado in buscador.buscar(
+                texto, n + len(vistos), incluir_esteira=incluir_esteira
+            ):
                 if achado.assinatura in vistos:
                     continue
                 vistos.add(achado.assinatura)

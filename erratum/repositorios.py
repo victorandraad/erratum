@@ -177,7 +177,7 @@ class RepositorioDeErros:
             return None
         return linhas[0]["ts"]
 
-    def agrupar(self, projeto=None, desde_ts=None):
+    def agrupar(self, projeto=None, desde_ts=None, incluir_esteira=False):
         condicoes = []
         params = []
         if projeto is not None:
@@ -186,6 +186,8 @@ class RepositorioDeErros:
         if desde_ts is not None:
             condicoes.append("ts >= ?")
             params.append(desde_ts)
+        if not incluir_esteira:
+            condicoes.append("(origem IS NULL OR origem != 'esteira')")
         where = ""
         if condicoes:
             where = " WHERE " + " AND ".join(condicoes)

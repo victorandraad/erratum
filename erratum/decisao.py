@@ -106,7 +106,7 @@ class Limiar:
                 )
                 continue
             if a.origem == "fts":
-                if a.cobertura < self.talvez:
+                if a.cobertura < self.talvez or not a.comuns:
                     continue
                 if (
                     a is primeiro_fts

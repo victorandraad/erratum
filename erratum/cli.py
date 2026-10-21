@@ -129,6 +129,7 @@ class ComandoErr(Comando):
         parser.add_argument("--tool", default="")
         parser.add_argument("--kind", default="error")
         parser.add_argument("--task", default="")
+        parser.add_argument("--todas", action="store_true")
 
     def executar(self, args, ledger):
         self._avisar_regra_antiga(ledger)
@@ -144,6 +145,7 @@ class ComandoErr(Comando):
             ferramenta=args.tool,
             contexto=contexto,
             task=args.task,
+            todas=args.todas,
         )
         decisao = Decisao.de(pistas)
         if args.json:
@@ -272,11 +274,12 @@ class ComandoTop(Comando):
         parser.add_argument("--days", type=int, default=None)
         parser.add_argument("--all-projects", action="store_true")
         parser.add_argument("--resolved", action="store_true")
+        parser.add_argument("--todas", action="store_true")
 
     def executar(self, args, ledger):
         projeto = None if args.all_projects else args.project
         padroes = ledger.o_que_repete(
-            projeto, dias=args.days, resolvidos=args.resolved
+            projeto, dias=args.days, resolvidos=args.resolved, todas=args.todas
         )
         taxas = ledger.taxa_de_portoes(projeto, dias=args.days)
         improvisos = ledger.improvisos(projeto, dias=args.days)
@@ -476,6 +479,7 @@ class ComandoFind(Comando):
         parser.add_argument("--resolved", action="store_true")
         parser.add_argument("--registrar", action="store_true")
         parser.add_argument("--task", default="")
+        parser.add_argument("--todas", action="store_true")
 
     def executar(self, args, ledger):
         self._avisar_regra_antiga(ledger)
@@ -487,10 +491,11 @@ class ComandoFind(Comando):
                 task=args.task,
                 n=args.n,
                 so_resolvidos=args.resolved,
+                todas=args.todas,
             )
         else:
             decisao = ledger.decidir(
-                texto, n=args.n, so_resolvidos=args.resolved
+                texto, n=args.n, so_resolvidos=args.resolved, todas=args.todas
             )
         achados = list(decisao.achados)
         if args.json:

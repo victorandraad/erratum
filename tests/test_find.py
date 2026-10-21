@@ -56,6 +56,21 @@ class TestFind(CasoComLedger):
         self.assertEqual(self.ledger.buscar(""), [])
         self.assertEqual(self.ledger.buscar('" OR ( * ) --'), [])
 
+    def test_exige_pelo_menos_dois_termos_em_comum_pra_nao_casar_por_palavra_generica(self):
+        # muitos docs comuns baixam o idf de "falhou/build/producao/ontem/critico"; um doc
+        # SEM RELACAO alguma so compartilha "parser" com a consulta e nao pode aparecer
+        for i in range(10):
+            self.ledger.registrar_erro(
+                "falhou build producao ontem critico tarefa %d sem relacao" % i, "acme")
+        self.ledger.registrar_erro(
+            "erro ao compilar o parser typescript do bundler webpack sem relacao nenhuma", "acme")
+        achados = self.ledger.buscar("falhou build producao ontem critico parser")
+        assinaturas = [a.assinatura for a in achados]
+        self.assertNotIn(
+            "erro ao compilar o parser typescript do bundler webpack sem relacao nenhuma",
+            assinaturas,
+        )
+
     def test_consulta_usa_no_maximo_12_tokens_de_3_letras(self):
         from erratum.busca import BuscaFTS
         consulta = BuscaFTS.consulta("ab cd " + " ".join("tok%02d" % i for i in range(20)) + " tok00")

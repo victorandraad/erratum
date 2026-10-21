@@ -239,3 +239,4 @@ class Achado:
     cobertura: float = 0.0
     decidido_por: str = "limiar"
     receita: object = None
+    comuns: int = 0

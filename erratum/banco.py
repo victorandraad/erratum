@@ -192,6 +192,7 @@ class Banco:
         self._migrar_coluna(con, "fixes", "receita", "TEXT")
         self._migrar_coluna(con, "usos_de_receita", "import_key", "TEXT")
         self._migrar_coluna(con, "errors", "repetitions", "INTEGER NOT NULL DEFAULT 1")
+        self._migrar_coluna(con, "errors", "origem", "TEXT")
         try:
             con.execute(
                 "CREATE UNIQUE INDEX IF NOT EXISTS "

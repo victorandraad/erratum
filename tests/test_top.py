@@ -104,6 +104,43 @@ class TestCliTop(CasoComLedger):
         self.assertEqual(json.loads(saida)["padroes"][0]["ocorrencias"], 1)
 
 
+class TestOrigemEsteira(CasoComLedger):
+    def _marcar_esteira(self, id_erro):
+        self.banco.consultar(
+            "UPDATE errors SET origem = 'esteira' WHERE id = ?", (id_erro,)
+        )
+
+    def test_top_esconde_esteira_por_padrao_e_mostra_com_todas(self):
+        erro = self.ledger.registrar_erro("worktree nao existe mais", "auto-tasks")[0]
+        self._marcar_esteira(erro.id)
+        self.ledger.registrar_erro("falha de rede no deploy manual", "acme")
+        padroes = self.ledger.o_que_repete(None)
+        self.assertEqual([p.assinatura for p in padroes], ["falha de rede no deploy manual"])
+        todos = self.ledger.o_que_repete(None, todas=True)
+        self.assertEqual(len(todos), 2)
+
+    def test_find_esconde_esteira_por_padrao_e_mostra_com_todas(self):
+        # sem correcao: a unica pista disponivel vem da linha crua em errors, que e esteira
+        erro = self.ledger.registrar_erro(
+            "conflito ao mergear a branch main na branch local do projeto x", "auto-tasks",
+            com_pistas=False,
+        )[0]
+        self._marcar_esteira(erro.id)
+        achados = self.ledger.buscar("conflito ao mergear a branch main local")
+        self.assertEqual(achados, [])
+        achados_todas = self.ledger.buscar("conflito ao mergear a branch main local", todas=True)
+        self.assertTrue(achados_todas)
+
+    def test_coluna_origem_existe_e_aceita_null(self):
+        colunas = {l[1] for l in self.banco.consultar("PRAGMA table_info(errors)")}
+        self.assertIn("origem", colunas)
+        erro = self.ledger.registrar_erro("erro qualquer", "acme")[0]
+        linha = self.banco.consultar(
+            "SELECT origem FROM errors WHERE id = ?", (erro.id,)
+        )[0]
+        self.assertIsNone(linha["origem"])
+
+
 class TestCliWin(CasoComLedger):
     def test_win_grava_e_mostra_streak(self):
         codigo, saida = self.cli("win", "card fechou de primeira", "--task", "a1", "--cost", "1.5")

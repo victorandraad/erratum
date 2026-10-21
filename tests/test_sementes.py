@@ -151,8 +151,10 @@ class TestErrAchaASemente(CasoComLedger):
         self.assertIn("semente:git-cannot-lock-ref", saida)
 
     def test_saida_humana_so_detalha_a_primeira_pista(self):
-        # com sementes quase todo erro casa com várias: a primeira vem inteira, as outras em uma linha
-        _codigo, saida = self.cli("err", "ci segue vermelho após 3 tentativas", "--project", "loja")
+        # com varias sementes compartilhando >=2 termos: a primeira vem inteira, as outras em uma linha
+        _codigo, saida = self.cli(
+            "err", "branch base sem commits novos pra revisar", "--project", "loja"
+        )
         self.assertEqual(saida.count("Causa:"), 1)
         self.assertGreater(saida.count("semente:"), 1)
 

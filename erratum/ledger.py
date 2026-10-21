@@ -151,6 +151,7 @@ class Ledger:
         ts=None,
         com_pistas=True,
         task="",
+        todas=False,
     ):
         contexto = dict(contexto) if contexto else {}
         if not task:
@@ -160,7 +161,7 @@ class Ledger:
         decisao = None
         pistas = []
         if com_pistas:
-            decisao = self.decidir(texto, so_resolvidos=True)
+            decisao = self.decidir(texto, so_resolvidos=True, todas=todas)
             pistas = list(decisao.achados)
         erro = self._montar_erro(
             texto, projeto, tipo, etapa, ferramenta, contexto, ts
@@ -207,10 +208,10 @@ class Ledger:
     def erro(self, id_erro):
         return self._erros.por_id(id_erro)
 
-    def _candidatos(self, texto, n, so_resolvidos):
+    def _candidatos(self, texto, n, so_resolvidos, todas=False):
         pedido = n + 1
         while True:
-            brutos = self._buscador.buscar(texto, pedido)
+            brutos = self._buscador.buscar(texto, pedido, incluir_esteira=todas)
             if not so_resolvidos:
                 return brutos
             filtrados = [a for a in brutos if a.correcoes]
@@ -218,8 +219,8 @@ class Ledger:
                 return filtrados
             pedido *= 2
 
-    def decidir(self, texto, n=5, so_resolvidos=False):
-        brutos = self._candidatos(texto, n, so_resolvidos)
+    def decidir(self, texto, n=5, so_resolvidos=False, todas=False):
+        brutos = self._candidatos(texto, n, so_resolvidos, todas=todas)
         classificados = self._limiar.classificar(brutos)
         if self._juiz is not None:
             classificados = self._juiz.julgar(
@@ -227,8 +228,10 @@ class Ledger:
             )
         return Decisao.de(list(classificados)[:n])
 
-    def buscar(self, texto, n=5, so_resolvidos=False):
-        return list(self.decidir(texto, n=n, so_resolvidos=so_resolvidos).achados)
+    def buscar(self, texto, n=5, so_resolvidos=False, todas=False):
+        return list(
+            self.decidir(texto, n=n, so_resolvidos=so_resolvidos, todas=todas).achados
+        )
 
     def correcoes_de(self, assinatura):
         if isinstance(assinatura, Assinatura):
@@ -331,13 +334,13 @@ class Ledger:
         )
         return self._portoes.inserir(item)
 
-    def o_que_repete(self, projeto, dias=None, resolvidos=False):
+    def o_que_repete(self, projeto, dias=None, resolvidos=False, todas=False):
         desde = None
         if dias is not None:
             desde = (self._relogio() - timedelta(days=dias)).isoformat(
                 timespec="microseconds"
             )
-        padroes = self._erros.agrupar(projeto, desde)
+        padroes = self._erros.agrupar(projeto, desde, incluir_esteira=todas)
         if not resolvidos:
             padroes = [p for p in padroes if not p.resolvido]
 
@@ -380,9 +383,9 @@ class Ledger:
         )
 
     def registrar_pistas_de_consulta(
-        self, texto, projeto, task="", n=5, so_resolvidos=False
+        self, texto, projeto, task="", n=5, so_resolvidos=False, todas=False
     ):
-        decisao = self.decidir(texto, n=n, so_resolvidos=so_resolvidos)
+        decisao = self.decidir(texto, n=n, so_resolvidos=so_resolvidos, todas=todas)
         self._gravar_pistas(decisao, projeto, task, erro_id=None)
         return decisao
 
