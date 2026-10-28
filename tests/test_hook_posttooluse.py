@@ -72,6 +72,43 @@ class TesteHookPostToolUse(unittest.TestCase):
         contexto = saida["hookSpecificOutput"]["additionalContext"]
         self.assertIn("pip install foo_bar_teste", contexto)
 
+    def _payload_post_tool_use_failure(self, texto_erro):
+        # Claude Code 2.1.x: Bash que falha dispara PostToolUseFailure, sem
+        # tool_response.is_error. O erro vem em tool_response.content[].text
+        # (ou no campo "error" de alto nivel).
+        return {
+            "hook_event_name": "PostToolUseFailure",
+            "tool_name": "Bash",
+            "session_id": "sess-1",
+            "cwd": str(RAIZ),
+            "error": "Command failed with exit code 1",
+            "is_error": True,
+            "tool_response": {
+                "type": "tool_result",
+                "content": [{"type": "text", "text": texto_erro}],
+                "is_error": True,
+            },
+        }
+
+    def test_post_tool_use_failure_vira_additional_context(self):
+        erro = "ModuleNotFoundError: No module named 'foo_bar_teste2'"
+        subprocess.run(
+            [sys.executable, "-m", "erratum", "err", erro, "--project", "geral",
+             "--stage", "dev", "--tool", "Bash"],
+            env=self.ambiente, check=True, capture_output=True,
+        )
+        subprocess.run(
+            [sys.executable, "-m", "erratum", "fix", erro,
+             "instale a dependência que falta: pip install foo_bar_teste2",
+             "--project", "geral"],
+            env=self.ambiente, check=True, capture_output=True,
+        )
+        r = self._rodar(self._payload_post_tool_use_failure(erro))
+        self.assertEqual(r.returncode, 0)
+        saida = json.loads(r.stdout)
+        contexto = saida["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("pip install foo_bar_teste2", contexto)
+
     def test_pista_registrada_com_task_hook_sessao(self):
         erro = "erro qualquer registrado so pra contar pista"
         self._rodar(self._payload(erro))
