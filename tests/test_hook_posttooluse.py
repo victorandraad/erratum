@@ -133,6 +133,22 @@ class TesteHookPostToolUse(unittest.TestCase):
         contexto = saida["hookSpecificOutput"]["additionalContext"]
         self.assertIn("pip install foo_bar_teste2", contexto)
 
+    def test_payload_real_post_tool_use_failure_registra_pista(self):
+        # Capturado do Claude Code em 28/10/2026: erro vem em "error" no topo, sem tool_response.
+        payload = {
+            "session_id": "sess-real", "cwd": str(RAIZ),
+            "hook_event_name": "PostToolUseFailure", "tool_name": "Bash",
+            "tool_input": {"command": "ls ./nao-existe"},
+            "error": "Exit code 2\nls: cannot access './nao-existe': No such file or directory",
+            "is_interrupt": False,
+        }
+        self.assertEqual(self._rodar(payload).returncode, 0)
+        import sqlite3
+        linhas = sqlite3.connect(self.db).execute(
+            "select task from pistas where task = 'hook-sessao:sess-real'"
+        ).fetchall()
+        self.assertTrue(linhas)
+
     def test_pista_registrada_com_task_hook_sessao(self):
         erro = "erro qualquer registrado so pra contar pista"
         self._rodar(self._payload(erro))
