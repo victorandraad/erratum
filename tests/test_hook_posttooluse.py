@@ -90,6 +90,30 @@ class TesteHookPostToolUse(unittest.TestCase):
             },
         }
 
+    def test_post_tool_use_failure_sem_is_error_de_topo_tambem_funciona(self):
+        # Nem toda build do Claude Code preenche is_error no nivel raiz do
+        # payload (so documentado no exemplo oficial); hook_event_name sozinho
+        # já deve bastar como sinal de falha.
+        erro = "ModuleNotFoundError: No module named 'foo_bar_teste3'"
+        subprocess.run(
+            [sys.executable, "-m", "erratum", "err", erro, "--project", "geral",
+             "--stage", "dev", "--tool", "Bash"],
+            env=self.ambiente, check=True, capture_output=True,
+        )
+        subprocess.run(
+            [sys.executable, "-m", "erratum", "fix", erro,
+             "instale a dependência que falta: pip install foo_bar_teste3",
+             "--project", "geral"],
+            env=self.ambiente, check=True, capture_output=True,
+        )
+        payload = self._payload_post_tool_use_failure(erro)
+        del payload["is_error"]
+        r = self._rodar(payload)
+        self.assertEqual(r.returncode, 0)
+        saida = json.loads(r.stdout)
+        contexto = saida["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("pip install foo_bar_teste3", contexto)
+
     def test_post_tool_use_failure_vira_additional_context(self):
         erro = "ModuleNotFoundError: No module named 'foo_bar_teste2'"
         subprocess.run(

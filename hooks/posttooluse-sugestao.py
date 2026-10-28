@@ -43,10 +43,11 @@ def _texto_do_erro(dado):
                 return v.strip()[-TRECHO_MAX:]
 
     # Claude Code 2.1.x: Bash que falha dispara PostToolUseFailure, sem
-    # tool_response.is_error nunca vindo True. O sinal de falha é o
-    # is_error/hook_event_name de alto nível, e o texto vem em
-    # tool_response.content[].text (formato tool_result).
-    falhou = dado.get("is_error") or dado.get("hook_event_name") == "PostToolUseFailure"
+    # tool_response.is_error nunca vindo True. O payload documentado traz
+    # "is_error": true e "hook_event_name": "PostToolUseFailure" no nível
+    # raiz (doc oficial de hooks); hook_event_name sozinho já basta como
+    # sinal, caso alguma build não preencha o is_error de topo.
+    falhou = dado.get("hook_event_name") == "PostToolUseFailure" or dado.get("is_error")
     if falhou and isinstance(resp, dict):
         conteudo = resp.get("content")
         if isinstance(conteudo, list):
