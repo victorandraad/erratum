@@ -19,9 +19,10 @@ comando aceita `--json`. Texto longo entra por stdin com `-`.
 
 Um hook PostToolUse já consulta o erratum sozinho a cada Bash que falha e injeta a correção
 conhecida no contexto, quando existe uma com confiança (assinatura exata ou match forte). Sem
-correção confiável, o hook fica em silêncio: não é preciso rodar `erratum find` à mão depois de
-toda falha. A consulta do hook registra uma pista com `task` no formato `hook-sessao:<session_id>`
-(serve pra medir: ver query abaixo).
+correção confiável, o hook fica em silêncio. Isso não dispensa rodar `erratum find` à mão: o hook
+depende de `tool_response.is_error`, que nem sempre chega preenchido (varia por versão do Claude
+Code), então trate a injeção automática como bônus, não como garantia. A consulta do hook registra
+uma pista com `task` no formato `hook-sessao:<session_id>` (serve pra medir: ver query abaixo).
 
 Quando você resolver um erro que o hook sinalizou (ou não sinalizou), registre o `fix` com
 `--task hook-sessao:<session_id>` da sessão atual: isso fecha o `desfecho` da pista como
