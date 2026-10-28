@@ -34,13 +34,29 @@ def _payload():
 
 
 def _texto_do_erro(dado):
+    # Caminho atual (PostToolUse): tool_response.is_error + stderr/output/stdout.
     resp = dado.get("tool_response")
-    if not isinstance(resp, dict) or not resp.get("is_error"):
-        return None
-    for campo in ("stderr", "output", "stdout"):
-        v = resp.get(campo)
-        if isinstance(v, str) and v.strip():
-            return v.strip()[-TRECHO_MAX:]
+    if isinstance(resp, dict) and resp.get("is_error"):
+        for campo in ("stderr", "output", "stdout"):
+            v = resp.get(campo)
+            if isinstance(v, str) and v.strip():
+                return v.strip()[-TRECHO_MAX:]
+
+    # Claude Code 2.1.x: Bash que falha dispara PostToolUseFailure, sem
+    # tool_response.is_error nunca vindo True. O sinal de falha é o
+    # is_error/hook_event_name de alto nível, e o texto vem em
+    # tool_response.content[].text (formato tool_result).
+    falhou = dado.get("is_error") or dado.get("hook_event_name") == "PostToolUseFailure"
+    if falhou and isinstance(resp, dict):
+        conteudo = resp.get("content")
+        if isinstance(conteudo, list):
+            partes = [
+                bloco.get("text") for bloco in conteudo
+                if isinstance(bloco, dict) and isinstance(bloco.get("text"), str)
+            ]
+            texto = "\n".join(p for p in partes if p.strip())
+            if texto.strip():
+                return texto.strip()[-TRECHO_MAX:]
     return None
 
 
