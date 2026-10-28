@@ -73,46 +73,15 @@ class TesteHookPostToolUse(unittest.TestCase):
         self.assertIn("pip install foo_bar_teste", contexto)
 
     def _payload_post_tool_use_failure(self, texto_erro):
-        # Claude Code 2.1.x: Bash que falha dispara PostToolUseFailure, sem
-        # tool_response.is_error. O erro vem em tool_response.content[].text
-        # (ou no campo "error" de alto nivel).
+        # Formato real do Claude Code (capturado em 28/10/2026): erro em "error" no topo.
         return {
             "hook_event_name": "PostToolUseFailure",
             "tool_name": "Bash",
             "session_id": "sess-1",
             "cwd": str(RAIZ),
-            "error": "Command failed with exit code 1",
-            "is_error": True,
-            "tool_response": {
-                "type": "tool_result",
-                "content": [{"type": "text", "text": texto_erro}],
-                "is_error": True,
-            },
+            "error": texto_erro,
+            "is_interrupt": False,
         }
-
-    def test_post_tool_use_failure_sem_is_error_de_topo_tambem_funciona(self):
-        # Nem toda build do Claude Code preenche is_error no nivel raiz do
-        # payload (so documentado no exemplo oficial); hook_event_name sozinho
-        # já deve bastar como sinal de falha.
-        erro = "ModuleNotFoundError: No module named 'foo_bar_teste3'"
-        subprocess.run(
-            [sys.executable, "-m", "erratum", "err", erro, "--project", "geral",
-             "--stage", "dev", "--tool", "Bash"],
-            env=self.ambiente, check=True, capture_output=True,
-        )
-        subprocess.run(
-            [sys.executable, "-m", "erratum", "fix", erro,
-             "instale a dependência que falta: pip install foo_bar_teste3",
-             "--project", "geral"],
-            env=self.ambiente, check=True, capture_output=True,
-        )
-        payload = self._payload_post_tool_use_failure(erro)
-        del payload["is_error"]
-        r = self._rodar(payload)
-        self.assertEqual(r.returncode, 0)
-        saida = json.loads(r.stdout)
-        contexto = saida["hookSpecificOutput"]["additionalContext"]
-        self.assertIn("pip install foo_bar_teste3", contexto)
 
     def test_post_tool_use_failure_vira_additional_context(self):
         erro = "ModuleNotFoundError: No module named 'foo_bar_teste2'"

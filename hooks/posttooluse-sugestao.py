@@ -42,22 +42,11 @@ def _texto_do_erro(dado):
             if isinstance(v, str) and v.strip():
                 return v.strip()[-TRECHO_MAX:]
 
-    # Claude Code 2.1.x: Bash que falha dispara PostToolUseFailure, sem
-    # tool_response.is_error nunca vindo True. O payload documentado traz
-    # "is_error": true e "hook_event_name": "PostToolUseFailure" no nível
-    # raiz (doc oficial de hooks); hook_event_name sozinho já basta como
-    # sinal, caso alguma build não preencha o is_error de topo.
-    falhou = dado.get("hook_event_name") == "PostToolUseFailure" or dado.get("is_error")
-    if falhou and isinstance(resp, dict):
-        conteudo = resp.get("content")
-        if isinstance(conteudo, list):
-            partes = [
-                bloco.get("text") for bloco in conteudo
-                if isinstance(bloco, dict) and isinstance(bloco.get("text"), str)
-            ]
-            texto = "\n".join(p for p in partes if p.strip())
-            if texto.strip():
-                return texto.strip()[-TRECHO_MAX:]
+    # Claude Code 2.1.x: Bash que falha dispara PostToolUseFailure e o texto vem em
+    # "error" no topo, sem tool_response (payload real capturado em 28/10/2026).
+    erro = dado.get("error")
+    if dado.get("hook_event_name") == "PostToolUseFailure" and isinstance(erro, str) and erro.strip():
+        return erro.strip()[-TRECHO_MAX:]
     return None
 
 
@@ -114,7 +103,7 @@ def main():
         return 0
     saida = {
         "hookSpecificOutput": {
-            "hookEventName": "PostToolUse",
+            "hookEventName": dado.get("hook_event_name") or "PostToolUse",
             "additionalContext": f"erratum: correção conhecida para esse erro -> {nota}",
         }
     }
