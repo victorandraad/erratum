@@ -96,7 +96,8 @@ class RepositorioDeErros:
             con.execute(
                 """
                 UPDATE errors
-                SET repetitions = COALESCE(repetitions, 1) + 1, ts = ?
+                SET repetitions = COALESCE(repetitions, 1) + 1, ts = ?,
+                    arquivado_em = NULL
                 WHERE id = ?
                 """,
                 (ts, id_erro),
@@ -153,9 +154,10 @@ class RepositorioDeErros:
             return None
         return self._de_linha(linhas[0])
 
-    def por_assinatura(self, assinatura):
+    def por_assinatura(self, assinatura, incluir_arquivadas=True):
+        filtro = "" if incluir_arquivadas else " AND arquivado_em IS NULL"
         linhas = self._banco.consultar(
-            "SELECT * FROM errors WHERE signature = ? ORDER BY id",
+            "SELECT * FROM errors WHERE signature = ?" + filtro + " ORDER BY id",
             (assinatura,),
         )
         return [self._de_linha(l) for l in linhas]
@@ -177,8 +179,9 @@ class RepositorioDeErros:
             return None
         return linhas[0]["ts"]
 
-    def agrupar(self, projeto=None, desde_ts=None, incluir_esteira=False):
-        condicoes = []
+    def agrupar(self, projeto=None, desde_ts=None, incluir_esteira=False,
+                incluir_arquivadas=False):
+        condicoes = [] if incluir_arquivadas else ["arquivado_em IS NULL"]
         params = []
         if projeto is not None:
             condicoes.append("project = ?")
@@ -438,8 +441,8 @@ class RepositorioDePortoes:
             )
             return replace(veredito, id=cur.lastrowid)
 
-    def taxas(self, projeto=None, desde_ts=None):
-        condicoes = []
+    def taxas(self, projeto=None, desde_ts=None, incluir_arquivadas=False):
+        condicoes = [] if incluir_arquivadas else ["arquivado_em IS NULL"]
         params = []
         if projeto is not None:
             condicoes.append("project = ?")
@@ -534,8 +537,8 @@ class RepositorioDePistas:
             cur = con.execute(sql, tuple(params))
             return cur.rowcount
 
-    def listar(self, projeto=None, desde_ts=None):
-        condicoes = []
+    def listar(self, projeto=None, desde_ts=None, incluir_arquivadas=False):
+        condicoes = [] if incluir_arquivadas else ["arquivado_em IS NULL"]
         params = []
         if projeto is not None:
             condicoes.append("project = ?")

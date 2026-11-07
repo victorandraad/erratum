@@ -8,6 +8,7 @@ import subprocess
 import sys
 from abc import ABC, abstractmethod
 from dataclasses import asdict
+from datetime import date
 from pathlib import Path
 
 from erratum.banco import Banco
@@ -275,14 +276,17 @@ class ComandoTop(Comando):
         parser.add_argument("--all-projects", action="store_true")
         parser.add_argument("--resolved", action="store_true")
         parser.add_argument("--todas", action="store_true")
+        parser.add_argument("--incluir-arquivadas", action="store_true")
 
     def executar(self, args, ledger):
         projeto = None if args.all_projects else args.project
+        arq = args.incluir_arquivadas
         padroes = ledger.o_que_repete(
-            projeto, dias=args.days, resolvidos=args.resolved, todas=args.todas
+            projeto, dias=args.days, resolvidos=args.resolved, todas=args.todas,
+            arquivadas=arq,
         )
-        taxas = ledger.taxa_de_portoes(projeto, dias=args.days)
-        improvisos = ledger.improvisos(projeto, dias=args.days)
+        taxas = ledger.taxa_de_portoes(projeto, dias=args.days, arquivadas=arq)
+        improvisos = ledger.improvisos(projeto, dias=args.days, arquivadas=arq)
         if args.json:
             self._escrever_json(
                 {
@@ -480,6 +484,7 @@ class ComandoFind(Comando):
         parser.add_argument("--registrar", action="store_true")
         parser.add_argument("--task", default="")
         parser.add_argument("--todas", action="store_true")
+        parser.add_argument("--incluir-arquivadas", action="store_true")
 
     def executar(self, args, ledger):
         self._avisar_regra_antiga(ledger)
@@ -492,10 +497,12 @@ class ComandoFind(Comando):
                 n=args.n,
                 so_resolvidos=args.resolved,
                 todas=args.todas,
+                arquivadas=args.incluir_arquivadas,
             )
         else:
             decisao = ledger.decidir(
-                texto, n=args.n, so_resolvidos=args.resolved, todas=args.todas
+                texto, n=args.n, so_resolvidos=args.resolved, todas=args.todas,
+                arquivadas=args.incluir_arquivadas,
             )
         achados = list(decisao.achados)
         if args.json:
@@ -712,10 +719,11 @@ class ComandoEfeito(Comando):
     def configurar(self, parser):
         parser.add_argument("--days", type=int, default=None)
         parser.add_argument("--all-projects", action="store_true")
+        parser.add_argument("--incluir-arquivadas", action="store_true")
 
     def executar(self, args, ledger):
         projeto = None if args.all_projects else args.project
-        dado = ledger.efeito(projeto, dias=args.days)
+        dado = ledger.efeito(projeto, dias=args.days, arquivadas=args.incluir_arquivadas)
         if args.json:
             self._escrever_json(dado)
             return 0
@@ -731,6 +739,48 @@ class ComandoEfeito(Comando):
                   "receita %s: %d uso, %d desvios (%d%% pela receita)\n")
                 % (r["receita"], r["usos"], r["desvios"], pct)
             )
+        return 0
+
+
+class ComandoArquivar(Comando):
+    """Marca ocorrências antigas como arquivadas (reversível com --desfazer). Não apaga nada
+    e não toca em correções nem receitas, que continuam casando erro novo."""
+
+    nome = "arquivar"
+    aliases = ("archive",)
+
+    def configurar(self, parser):
+        parser.add_argument("--antes", required=True)
+        parser.add_argument("--all-projects", action="store_true")
+        parser.add_argument("--dry-run", action="store_true")
+        parser.add_argument("--desfazer", action="store_true")
+
+    def executar(self, args, ledger):
+        try:
+            if len(args.antes) != 10:
+                raise ValueError(args.antes)
+            date.fromisoformat(args.antes)
+        except ValueError:
+            self._saida.write(t("--antes expects YYYY-MM-DD\n", "--antes espera AAAA-MM-DD\n"))
+            return 2
+        projeto = None if args.all_projects else args.project
+        por_projeto = ledger.arquivar(
+            args.antes, projeto, dry_run=args.dry_run, desfazer=args.desfazer
+        )
+        total = sum(n for tabelas in por_projeto.values() for n in tabelas.values())
+        if args.json:
+            self._escrever_json({
+                "antes": args.antes, "dry_run": args.dry_run, "desfazer": args.desfazer,
+                "total": total, "por_projeto": por_projeto,
+            })
+            return 0
+        verbo = t("unarchived", "desarquivadas") if args.desfazer else t("archived", "arquivadas")
+        if args.dry_run:
+            verbo += t(" (dry run)", " (simulação)")
+        self._saida.write(f"{total} {verbo}\n")
+        for nome in sorted(por_projeto):
+            partes = ", ".join(f"{tab} {n}" for tab, n in sorted(por_projeto[nome].items()))
+            self._saida.write(f"  {nome or '(sem projeto)'}: {partes}\n")
         return 0
 
 
@@ -980,6 +1030,7 @@ class Cli:
                 ComandoCompactar(self._entrada, self._saida, aviso=self._aviso),
                 ComandoDesfecho(self._entrada, self._saida, aviso=self._aviso),
                 ComandoEfeito(self._entrada, self._saida, aviso=self._aviso),
+                ComandoArquivar(self._entrada, self._saida, aviso=self._aviso),
                 ComandoRecipe(self._entrada, self._saida, aviso=self._aviso),
                 ComandoCheckCmd(self._entrada, self._saida, aviso=self._aviso),
             ]

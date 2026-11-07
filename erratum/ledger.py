@@ -5,6 +5,7 @@ from collections import defaultdict
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
+from erratum.banco import OCORRENCIAS
 from erratum.busca import BuscaEmCascata, BuscaExterna, BuscaFTS, BuscaPorAssinatura
 from erratum.decisao import Decisao, JuizExterno, Limiar
 from erratum.dominio import (
@@ -208,10 +209,12 @@ class Ledger:
     def erro(self, id_erro):
         return self._erros.por_id(id_erro)
 
-    def _candidatos(self, texto, n, so_resolvidos, todas=False):
+    def _candidatos(self, texto, n, so_resolvidos, todas=False, arquivadas=False):
         pedido = n + 1
         while True:
-            brutos = self._buscador.buscar(texto, pedido, incluir_esteira=todas)
+            brutos = self._buscador.buscar(
+                texto, pedido, incluir_esteira=todas, incluir_arquivadas=arquivadas
+            )
             if not so_resolvidos:
                 return brutos
             filtrados = [a for a in brutos if a.correcoes]
@@ -219,8 +222,10 @@ class Ledger:
                 return filtrados
             pedido *= 2
 
-    def decidir(self, texto, n=5, so_resolvidos=False, todas=False):
-        brutos = self._candidatos(texto, n, so_resolvidos, todas=todas)
+    def decidir(self, texto, n=5, so_resolvidos=False, todas=False, arquivadas=False):
+        brutos = self._candidatos(
+            texto, n, so_resolvidos, todas=todas, arquivadas=arquivadas
+        )
         classificados = self._limiar.classificar(brutos)
         if self._juiz is not None:
             classificados = self._juiz.julgar(
@@ -334,13 +339,16 @@ class Ledger:
         )
         return self._portoes.inserir(item)
 
-    def o_que_repete(self, projeto, dias=None, resolvidos=False, todas=False):
+    def o_que_repete(self, projeto, dias=None, resolvidos=False, todas=False,
+                     arquivadas=False):
         desde = None
         if dias is not None:
             desde = (self._relogio() - timedelta(days=dias)).isoformat(
                 timespec="microseconds"
             )
-        padroes = self._erros.agrupar(projeto, desde, incluir_esteira=todas)
+        padroes = self._erros.agrupar(
+            projeto, desde, incluir_esteira=todas, incluir_arquivadas=arquivadas
+        )
         if not resolvidos:
             padroes = [p for p in padroes if not p.resolvido]
 
@@ -352,13 +360,13 @@ class Ledger:
     def compactar(self, projeto, dry_run=False):
         return self._erros.compactar(projeto, dry_run=dry_run)
 
-    def taxa_de_portoes(self, projeto, dias=None):
+    def taxa_de_portoes(self, projeto, dias=None, arquivadas=False):
         desde = None
         if dias is not None:
             desde = (self._relogio() - timedelta(days=dias)).isoformat(
                 timespec="microseconds"
             )
-        return self._portoes.taxas(projeto, desde)
+        return self._portoes.taxas(projeto, desde, incluir_arquivadas=arquivadas)
 
     def registrar_acerto(
         self, o_que, projeto, task="", custo_usd=None, contexto=None
@@ -383,9 +391,12 @@ class Ledger:
         )
 
     def registrar_pistas_de_consulta(
-        self, texto, projeto, task="", n=5, so_resolvidos=False, todas=False
+        self, texto, projeto, task="", n=5, so_resolvidos=False, todas=False,
+        arquivadas=False,
     ):
-        decisao = self.decidir(texto, n=n, so_resolvidos=so_resolvidos, todas=todas)
+        decisao = self.decidir(
+            texto, n=n, so_resolvidos=so_resolvidos, todas=todas, arquivadas=arquivadas
+        )
         self._gravar_pistas(decisao, projeto, task, erro_id=None)
         return decisao
 
@@ -533,7 +544,7 @@ class Ledger:
         )
         return decisao
 
-    def improvisos(self, projeto, dias=None):
+    def improvisos(self, projeto, dias=None, arquivadas=False):
         if self._banco is None:
             return []
         desde = None
@@ -542,6 +553,8 @@ class Ledger:
                 timespec="microseconds"
             )
         condicoes = ["u.tipo = 'desvio'"]
+        if not arquivadas:
+            condicoes.append("u.arquivado_em IS NULL")
         params = []
         if projeto is not None:
             condicoes.append("u.project = ?")
@@ -567,10 +580,12 @@ class Ledger:
             for l in linhas
         ]
 
-    def _efeito_receitas(self, projeto, desde):
+    def _efeito_receitas(self, projeto, desde, arquivadas=False):
         if self._banco is None:
             return []
         condicoes = ["u.tipo IN ('uso', 'desvio')"]
+        if not arquivadas:
+            condicoes.append("u.arquivado_em IS NULL")
         params = []
         if projeto is not None:
             condicoes.append("u.project = ?")
@@ -609,7 +624,7 @@ class Ledger:
             )
         return saida
 
-    def efeito(self, projeto=None, dias=None):
+    def efeito(self, projeto=None, dias=None, arquivadas=False):
         desde = None
         if dias is not None:
             desde = (self._relogio() - timedelta(days=dias)).isoformat(
@@ -617,10 +632,43 @@ class Ledger:
             )
         linhas = []
         if self._pistas is not None:
-            linhas = [dict(l) for l in self._pistas.listar(projeto, desde)]
+            linhas = [
+                dict(l)
+                for l in self._pistas.listar(projeto, desde, incluir_arquivadas=arquivadas)
+            ]
         dado = _agregar_efeito(linhas)
-        dado["receitas"] = self._efeito_receitas(projeto, desde)
+        dado["receitas"] = self._efeito_receitas(projeto, desde, arquivadas=arquivadas)
         return dado
+
+    def arquivar(self, antes, projeto=None, dry_run=False, desfazer=False):
+        """Marca (ou desmarca) arquivado_em nas ocorrências com ts < `antes` (AAAA-MM-DD).
+
+        Nunca apaga linha e nunca toca em fixes/receitas. Devolve {projeto: {tabela: n}}.
+        """
+        quando = self._relogio().isoformat(timespec="microseconds")
+        estado = "arquivado_em IS NOT NULL" if desfazer else "arquivado_em IS NULL"
+        por_projeto = {}
+        with self._banco.transacao() as con:
+            for tabela in OCORRENCIAS:
+                condicoes = ["ts < ?", estado]
+                params = [antes]
+                if projeto is not None:
+                    condicoes.append("project = ?")
+                    params.append(projeto)
+                where = " WHERE " + " AND ".join(condicoes)
+                for linha in con.execute(
+                    f"SELECT COALESCE(project, '') AS p, COUNT(*) AS n FROM {tabela}{where}"
+                    " GROUP BY p",
+                    params,
+                ):
+                    por_projeto.setdefault(linha["p"], {})[tabela] = linha["n"]
+                if not dry_run:
+                    valor = None if desfazer else quando
+                    con.execute(
+                        f"UPDATE {tabela} SET arquivado_em = ?{where}",
+                        [valor] + params,
+                    )
+        return por_projeto
 
 
 def _agregar(items):

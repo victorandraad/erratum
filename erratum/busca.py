@@ -21,7 +21,7 @@ def _dobrar(texto):
 
 class Buscador(ABC):
     @abstractmethod
-    def buscar(self, texto, n, incluir_esteira=False):
+    def buscar(self, texto, n, incluir_esteira=False, incluir_arquivadas=False):
         raise NotImplementedError
 
 
@@ -30,9 +30,9 @@ class BuscaPorAssinatura(Buscador):
         self._erros = erros
         self._correcoes = correcoes
 
-    def buscar(self, texto, n, incluir_esteira=False):
+    def buscar(self, texto, n, incluir_esteira=False, incluir_arquivadas=False):
         valor = Assinatura(texto).valor
-        erros = self._erros.por_assinatura(valor)
+        erros = self._erros.por_assinatura(valor, incluir_arquivadas=incluir_arquivadas)
         correcoes = self._correcoes.por_assinatura(valor)
         if not erros and not correcoes:
             return []
@@ -118,7 +118,7 @@ class BuscaFTS(Buscador):
         tokens = set(re.findall(r"\w+", _dobrar(linha)))
         return sum(1 for t in termos if t in tokens)
 
-    def buscar(self, texto, n, incluir_esteira=False):
+    def buscar(self, texto, n, incluir_esteira=False, incluir_arquivadas=False):
         consulta = self.consulta(texto)
         if not consulta:
             return []
@@ -134,6 +134,17 @@ class BuscaFTS(Buscador):
                     " OR e.origem != 'esteira')"
                 )
             )
+            # ocorrência arquivada sai da busca, salvo quando a assinatura tem correção:
+            # o texto do erro é o que faz a correção casar com erro novo
+            filtro_arquivadas = (
+                ""
+                if incluir_arquivadas
+                else (
+                    " AND (lf.src NOT LIKE 'error:%%' OR e.id IS NULL"
+                    " OR e.arquivado_em IS NULL"
+                    " OR EXISTS (SELECT 1 FROM fixes AS f WHERE f.signature = e.signature))"
+                )
+            )
             linhas = self._banco.consultar(
                 """
                 SELECT lf.signature AS signature, lf.text AS text,
@@ -141,10 +152,10 @@ class BuscaFTS(Buscador):
                 FROM %s AS lf
                 LEFT JOIN errors AS e
                     ON lf.src LIKE 'error:%%' AND e.id = CAST(substr(lf.src, 7) AS INTEGER)
-                WHERE %s MATCH ?%s
+                WHERE %s MATCH ?%s%s
                 ORDER BY rank, lf.rowid
                 """
-                % (tabela, tabela, tabela, filtro_esteira),
+                % (tabela, tabela, tabela, filtro_esteira, filtro_arquivadas),
                 (consulta,),
             )
         except sqlite3.OperationalError:
@@ -217,7 +228,7 @@ class BuscaExterna(Buscador):
         self._aviso = sys.stderr if aviso is None else aviso
         self.timeout = timeout
 
-    def buscar(self, texto, n, incluir_esteira=False):
+    def buscar(self, texto, n, incluir_esteira=False, incluir_arquivadas=False):
         try:
             comando = self._comando or ""
             if not comando.strip():
@@ -261,14 +272,15 @@ class BuscaEmCascata(Buscador):
     def __init__(self, buscadores):
         self._buscadores = list(buscadores)
 
-    def buscar(self, texto, n, incluir_esteira=False):
+    def buscar(self, texto, n, incluir_esteira=False, incluir_arquivadas=False):
         vistos = set()
         resultado = []
         for buscador in self._buscadores:
             if len(resultado) >= n:
                 return resultado
             for achado in buscador.buscar(
-                texto, n + len(vistos), incluir_esteira=incluir_esteira
+                texto, n + len(vistos), incluir_esteira=incluir_esteira,
+                incluir_arquivadas=incluir_arquivadas,
             ):
                 if achado.assinatura in vistos:
                     continue

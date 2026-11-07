@@ -9,6 +9,10 @@ from pathlib import Path
 from erratum.dominio import Assinatura
 
 
+# Tabelas de ocorrência (o que aconteceu): `erratum arquivar` marca arquivado_em nelas.
+# fixes e receitas são conhecimento e nunca arquivam.
+OCORRENCIAS = ("errors", "pistas", "gate_runs", "wins", "usos_de_receita")
+
 _SCHEMA = (
     """
     CREATE TABLE IF NOT EXISTS errors (
@@ -193,6 +197,8 @@ class Banco:
         self._migrar_coluna(con, "usos_de_receita", "import_key", "TEXT")
         self._migrar_coluna(con, "errors", "repetitions", "INTEGER NOT NULL DEFAULT 1")
         self._migrar_coluna(con, "errors", "origem", "TEXT")
+        for tabela in OCORRENCIAS:
+            self._migrar_coluna(con, tabela, "arquivado_em", "TEXT")
         try:
             con.execute(
                 "CREATE UNIQUE INDEX IF NOT EXISTS "
