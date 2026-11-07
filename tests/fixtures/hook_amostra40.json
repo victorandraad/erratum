@@ -1,0 +1,1676 @@
+[
+ {
+  "caso": 0,
+  "ts": "2026-11-04T10:00:37.800Z",
+  "comando": "browser health",
+  "erro": "Exit code 1\n{\n  \"cdp\": true,\n  \"egress\": false,\n  \"egress_ip\": null,\n  \"exit_node\": \"MacBook Air (2)\",\n  \"ok\": false,\n  \"egress_error\": \"sem resposta via SOCKS :1055\"\n}",
+  "nota_injetada_antes": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh.",
+  "antes_correta": true,
+  "esperado": "exit node",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "assinatura",
+     "veredito": "match",
+     "assinatura": "exit code N { \"cdp\": true, \"egress\": false, \"egress_ip\": null, \"exit_node\": \"macbook air (N)\", \"ok\": false, \"egress_erro",
+     "texto": "Exit code 1\n{\n  \"cdp\": true,\n  \"egress\": false,\n  \"egress_ip\": null,\n  \"exit_node\": \"MacBook Air (2)\",\n  \"ok\": false,\n  \"egress_error\": \"sem resposta via SOCKS :1055\"\n}",
+     "correcoes": [
+      {
+       "nota": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "err_proxy_connection_failed",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 1,
+  "ts": "2026-11-02T02:28:41.838Z",
+  "comando": "grep -n 'xx-deploy' infra/vps/cutover/07-prep.sh | head -5; ssh -i /home/u/.ssh/xx_linode root@<ip> 'grep -n -E \"sudo|supervisorctl|systemctl|rel",
+  "erro": "Exit code 2\nugrep: warning: infra/vps/cutover/07-prep.sh: No such file or directory\n22:reload_fpm() {\n23:    sudo -n systemctl reload \"php$PHP_VERSION-fpm\" 2>/dev/null || sudo -n service \"php$PHP_VERSION-fpm\" reload\n29:    reload_fpm\n33:    sudo -n supervisorctl start xx-horizon >/dev/null 2>&1 || true\ndrwxr-xr-x 7 xx xx 4096 Oct 31 18:26 /var/www/xx/ensaio.git\ndrwxr-xr-x 6 xx xx 4096 Nov  1 23:49 /var/www/xx/releases\nls: cannot access '/home/xx/.ssh': No such file or directory",
+  "nota_injetada_antes": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "include(app/PATH: failed to open stream: no such file or directory",
+     "texto": "include(app/Pix/ShkeeperGateway.php): Failed to open stream: No such file or directory",
+     "correcoes": [
+      {
+       "nota": "Classmap otimizado do composer ainda aponta para a classe apagada e class_exists inclui o arquivo inexistente. Rode composer dump-autoload depois de remover a classe."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: vendor/PATH: no such file or directory. error: cannot find module 'x'. modulenotfounderror: no module named",
+     "texto": "Exit code 1: vendor/autoload.php: No such file or directory. Error: Cannot find module 'x'. ModuleNotFoundError: No module named 'x'. sh: 1: eslint: not found. File does not exist: .env",
+     "correcoes": [
+      {
+       "nota": "Prepare o worktree antes do primeiro agente tocar nele: instale as dependências pelo lockfile (npm ci, composer install, pip install -r) e copie o arquivo de ambiente de exemplo.\nCausa: Worktree novo só tem o que está versionado: dependências instaladas, arquivo de ambiente e artefatos de build não vêm junto.\nPrevenção: Passo de preparo obrigatório na criação do worktree. Copie as dependências (cp -a), nunca por symlink: o autoload resolve o link e carrega código do repositório original, e o lock de um projeto não casa com o de outro."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 2,
+  "ts": "2026-10-31T00:14:35.438Z",
+  "comando": "cd /home/u/xx-wt-vps && python3 - <<'EOF'\np='infra/vps/provision.sh'\ns=open(p).read()\nold_start=s.index('log \"MySQL 8.4: buffer')\nold_end=s.index('log \"Redis:",
+  "erro": "Exit code 2\n  File \"<stdin>\", line 5\n    new='''log \"MySQL 8.4 ($MYSQL_MODE): buffer $MYSQL_BUFFER_POOL, GTID e binlog\"\n        ^\nSyntaxError: unterminated triple-quoted string literal (detected at line 26)\ncurl: (3) URL rejected: Malformed input to a URL function\n/bin/bash: line 102: svc: command not found\n/bin/bash: line 103: secret_file: command not found\ncat: /db.pass: No such file or directory\n/bin/bash: line 108: \\: command not found\n/bin/bash: line 108: \\: command not found\nERROR at line 3: Unknown command '\\ '.\n/bin/bash: line 122: $'\\ns=s[:old_start]+new+s[old_end:]\\ns=s.replace(ALLOW_SELF_SIGNED=0': command not found\n/bin/bash: line 123: ,ALLOW_SELF_SIGNED=0: command not found\n/bin/bash: line 129: )\ns=s.replace(AOP_CA_URL=https://developers.cloudflare.com/ssl/static/authenticated_origin_pull_ca.pem: No such file or directory\n/bin/bash: line 130: ,AOP_CA_URL=https://developers.cloudflare.com/ssl/static/authenticated_origin_pull_ca.pem: No such file or directory\n/bin/bash: eval: line 135: unexpected EOF while looking for matching `''",
+  "nota_injetada_antes": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "o approve local que caía em ci-local vermelho disparava o `ci_fix`, e o `ci_fix` morria com `oserror: [errno n] argument",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "nunca passar conteúdo de tamanho aberto (prompt com diff, saída de teste,\nlog) como elemento do `argv` de um `subprocess`. O `claude -p` (sem prompt posicional) lê o prompt do\n**stdin** - é por lá que ele deve ir. `stream_claude` recebe `stdin_input` e escreve numa **thread**\n(um prompt > 64KB, o buffer do pipe, deadlockaria se escrito antes do loop começar a drenar o stdout).\nOs três pontos que montavam o cmd (`run_stage`, resume de sessão, feedback de PR) não embutem mais o\nprompt no argv."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 3,
+  "ts": "2026-10-31T18:59:36.691Z",
+  "comando": "S=\"ssh -i /home/u/.ssh/xx_linode -o BatchMode=yes root@<ip>\"; $S 'id 1000; cat /usr/local/sbin/ensaio-egress | head -30; ls /srv/xx; cd /srv/utmi",
+  "erro": "Exit code 1\nuid=1000(xx) gid=1000(xx) groups=1000(xx)\n#!/usr/bin/env bash\n# ENSAIO: bloqueia toda saida de rede do usuario xx (FPM, Horizon, cron), exceto loopback.\n# ensaio-egress on|off|status. Nao persiste em reboot.\nset -e\nU=$(id -u xx)\ncase \"$1\" in\non)  for t in iptables ip6tables; do $t -C OUTPUT -m owner --uid-owner $U ! -o lo -j REJECT 2>/dev/null || $t -I OUTPUT 1 -m owner --uid-owner $U ! -o lo -j REJECT; done ;;\noff) for t in iptables ip6tables; do $t -D OUTPUT -m owner --uid-owner $U ! -o lo -j REJECT 2>/dev/null || true; done ;;\nesac\niptables -S OUTPUT | grep -c \"uid-owner $U\" | sed \"s/^/regras v4: /\"; ip6tables -S OUTPUT | grep -c \"uid-owner $U\" | sed \"s/^/regras v6: /\"\nls: cannot access '/srv/xx': No such file or directory\n/root\nbash: line 1: cd: /srv/xx: No such file or directory\n  dev-mqueue.mount                                                                       loaded active mounted   POSIX Message Queue File System",
+  "nota_injetada_antes": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando.",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 4,
+  "ts": "2026-10-30T00:10:45.914Z",
+  "comando": "cd /home/u/xx-onboarding-rastreamento-antes-anuncio && git show dbc94542b -- resources/js/Pages/Dashboard/ds/ ; git show 83ab9cea8 -- resources/js/Pages/Dashb",
+  "erro": "Exit code 2\ncommit dbc94542bd75a393b9a19e5e2f3f8713464699c8\nAuthor: Cursor Agent <<email>>\nDate:   Mon Sep 28 04:01:54 2026 +0000\n\n    fix: destinos reais de suporte e inicio pelo rastreamento\n    \n    A landing e o contato apontavam whatsapp e a central de ajuda para #. O primeiro texto do painel pedia a conta de anuncio antes do pixel e do checkout.\n    \n    Co-authored-by: PJ <<email>>\n\ndiff --git a/resources/js/Pages/Dashboard/ds/Onboarding.test.tsx b/resources/js/Pages/Dashboard/ds/Onboarding.test.tsx\nindex a4a959fde..c34b5b911 100644\n--- a/resources/js/Pages/Dashboard/ds/Onboarding.test.tsx\n+++ b/resources/js/Pages/Dashboard/ds/Onboarding.test.tsx\n@@ -2,6 +2,13 @@ import { render, screen } from '@testing-library/react';\n import userEvent from '@testing-library/user-event';\n import Onboarding from './Onboarding';\n \n+test('o inicio pede o rastreamento e deixa a conta de anuncio para depois', () => {\n+  render(<Onboarding />);\n+\n+  expect(screen.getByText(/rastreamento/i)).toBeInTheDocument();\n+  expect(screen.getByText(/pode esperar/i)).toBeInTheDocument();\n+});\n+\n test('a conta de anuncio pode esperar e o painel nao diz que ela e obrigatoria', async () => {\n   const user = userEvent.setup();\n   render(<Onboarding />);\ndiff --git a/resources/js/Pages/Dashboard/ds/Onboarding.tsx b/resources/js/Pages/Dashboard/ds/Onboarding.tsx\nindex 40e2064e2..a401c8bf5 100644\n--- a/resources/js/Pages/Dashboard/ds/Onboarding.tsx\n+++ b/resources/js/Pa",
+  "nota_injetada_antes": "O teste de tema mocka @inertiajs/react so com usePage, e o jsdom nao tem window.Vapor. Stubbar Vapor no setup, como o route, e nao tocar no export Link ausente: o no extra usa ancora para route('contact').",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "papel da esteira não pode delegar em background",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "# Papel da esteira não pode delegar em background\n\n**Sintoma:** 3 tasks perdidas (~US$ 8). Dev abre `Agent` em background e encerra o turno\n(\"waiting for the nested sub-agent to finish\"); o `claude -p` termina, o sub-agente morre no meio,\nworktree fica com mudanças sem commit e a esteira registra \"Dev não gerou commits\". Evidência:\n`state/runs/adhoc-n8n-fase-6-v5-ui-minima-de-sessoes-com-e-2770.jsonl` (num_turns 3).\n\n**Causa raiz:** o hook SessionStart `/home/u/.claude/hooks/delegar.sh` injeta o MODO DELEGAÇÃO em\nTODO `claude -p`, inclusive nos papéis da esteira - que já recebem memória curada pelo prompt e\nnão deveriam ganhar essa instrução (ela é pra sessão interativa do xx).\n\n**Correção (três camadas):**\n1. `xx.py::stream_claude` ganhou `role=` e passa `xx_ROLE=<stage>` no `env` do\n   `Popen` (herdando `os.environ`). `run_stage` já passa `role=stage`; os dois call-sites de\n   retomada/feedback do Dev passam `role=\"dev\"`.\n2. `/home/u/.claude/hooks/delegar.sh`: `[ -n \"$xx_ROLE\" ] && exit 0` antes do `cat`/`mem\n   recall` - papel da esteira sai sem modo delegação.\n3. `prompts/_persona.md`: regra explícita - nunca encerrar a resposta com sub-agente/processo em\n   background rodando; se usar `Agent`, esperar o retorno na mesma resposta, commit antes de\n   terminar (defesa em profundidade, caso outro caminho reintroduza delegação).\n\n**Regressão:** `tests/test_xx_role_env.py` (Popen mockado, confere `env[\"xx_ROLE\"]`).\n"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 5,
+  "ts": "2026-10-31T01:01:37.178Z",
+  "comando": "cd /home/u/xx-fix2042 && python3 - <<'EOF'\ndef rep(p,old,new):\n    s=open(p).read(); assert s.count(old)==1,(p,old); open(p,'w').write(s.replace(old,new))\np='",
+  "erro": "Exit code 2\n  File \"<stdin>\", line 15\n    new='''log \"Redis: duas instancias so em localhost, com senha\"\n        ^\nSyntaxError: unterminated triple-quoted string literal (detected at line 29)\ncat: /redis-cache.pass: No such file or directory\nchown: cannot access '/etc/redis/redis.conf.d/xx.conf': No such file or directory\nchmod: cannot access '/etc/redis/redis.conf.d/xx.conf': No such file or directory\n/bin/bash: line 102: svc: command not found\n/bin/bash: line 103: svc: command not found\n/bin/bash: eval: line 109: unexpected EOF while looking for matching `''",
+  "nota_injetada_antes": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: vendor/PATH: no such file or directory. error: cannot find module 'x'. modulenotfounderror: no module named",
+     "texto": "Exit code 1: vendor/autoload.php: No such file or directory. Error: Cannot find module 'x'. ModuleNotFoundError: No module named 'x'. sh: 1: eslint: not found. File does not exist: .env",
+     "correcoes": [
+      {
+       "nota": "Prepare o worktree antes do primeiro agente tocar nele: instale as dependências pelo lockfile (npm ci, composer install, pip install -r) e copie o arquivo de ambiente de exemplo.\nCausa: Worktree novo só tem o que está versionado: dependências instaladas, arquivo de ambiente e artefatos de build não vêm junto.\nPrevenção: Passo de preparo obrigatório na criação do worktree. Copie as dependências (cp -a), nunca por symlink: o autoload resolve o link e carrega código do repositório original, e o lock de um projeto não casa com o de outro."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 6,
+  "ts": "2026-11-01T19:34:16.831Z",
+  "comando": "S=/tmp/claude-0/-srv-fintech-horyzon/bcb0acef-37af-4209-a6f5-534d76fe7c34/scratchpad; cd $S && python3 - <<'EOF'\nimport json,collections\nidx=json.load(open('idx",
+  "erro": "Exit code 127\nCounter({('imagem', 'exp'): 24, ('imagem', 'ok'): 20, ('audio', 'exp'): 17, ('video', 'exp'): 14, ('video', 'viewonce'): 2, ('audio', 'viewonce'): 1, ('imagem', 'viewonce'): 1, ('documento', 'exp'): 1})\n/bin/bash: line 41: zip: command not found",
+  "nota_injetada_antes": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando.",
+  "antes_correta": false,
+  "esperado": "`zip` não está instalado",
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 7,
+  "ts": "2026-11-05T22:51:43.935Z",
+  "comando": "ps aux | grep -o -- '--remote-debugging-port=[0-9]*' | sort -u; curl -s localhost:9222/json/version 2>/dev/null | head -5; python3 -c \"import websocket\" 2>&1; p",
+  "erro": "Exit code 1\n--remote-debugging-port=\n--remote-debugging-port=9222\n{\n   \"Browser\": \"Chrome/151.0.7922.173\",\n   \"Protocol-Version\": \"1.3\",\n   \"User-Agent\": \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/<ip> Safari/537.36\",\n   \"V8-Version\": \"<ip>\",\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'websockets'",
+  "nota_injetada_antes": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh.",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N { \"cdp\": true, \"egress\": false, \"egress_ip\": null, \"exit_node\": \"macbook air (N)\", \"ok\": false, \"egress_erro",
+     "texto": "Exit code 1\n{\n  \"cdp\": true,\n  \"egress\": false,\n  \"egress_ip\": null,\n  \"exit_node\": \"MacBook Air (2)\",\n  \"ok\": false,\n  \"egress_error\": \"sem resposta via SOCKS :1055\"\n}",
+     "correcoes": [
+      {
+       "nota": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "err_proxy_connection_failed",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 8,
+  "ts": "2026-11-03T15:02:02.314Z",
+  "comando": "sqlite3 /srv/clientes/leads.db \".tables\" 2>&1; echo ---; sqlite3 /srv/clientes/leads.db \"SELECT estado, COUNT(*) FROM wa_envio GROUP BY estado;\" 2>&1; echo ---l",
+  "erro": "Exit code 127\n/bin/bash: line 1: sqlite3: command not found\n---\n/bin/bash: line 1: sqlite3: command not found\n---lote---\n/bin/bash: line 1: sqlite3: command not found",
+  "nota_injetada_antes": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando.",
+  "antes_correta": false,
+  "esperado": "`sqlite3` não está instalado",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 9,
+  "ts": "2026-11-04T09:51:49.056Z",
+  "comando": "browser health --fix 2>&1",
+  "erro": "Exit code 1\n{\n  \"cdp\": true,\n  \"egress\": false,\n  \"egress_ip\": null,\n  \"exit_node\": \"MacBook Air (2)\",\n  \"ok\": false,\n  \"egress_error\": \"sem resposta via SOCKS :1055\"\n}",
+  "nota_injetada_antes": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh.",
+  "antes_correta": true,
+  "esperado": "exit node",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "assinatura",
+     "veredito": "match",
+     "assinatura": "exit code N { \"cdp\": true, \"egress\": false, \"egress_ip\": null, \"exit_node\": \"macbook air (N)\", \"ok\": false, \"egress_erro",
+     "texto": "Exit code 1\n{\n  \"cdp\": true,\n  \"egress\": false,\n  \"egress_ip\": null,\n  \"exit_node\": \"MacBook Air (2)\",\n  \"ok\": false,\n  \"egress_error\": \"sem resposta via SOCKS :1055\"\n}",
+     "correcoes": [
+      {
+       "nota": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "err_proxy_connection_failed",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 10,
+  "ts": "2026-11-04T09:52:10.643Z",
+  "comando": "sleep 10\nbrowser health 2>&1",
+  "erro": "Exit code 1\n{\n  \"cdp\": true,\n  \"egress\": false,\n  \"egress_ip\": null,\n  \"exit_node\": \"MacBook Air (2)\",\n  \"ok\": false,\n  \"egress_error\": \"sem resposta via SOCKS :1055\"\n}",
+  "nota_injetada_antes": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh.",
+  "antes_correta": true,
+  "esperado": "exit node",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "assinatura",
+     "veredito": "match",
+     "assinatura": "exit code N { \"cdp\": true, \"egress\": false, \"egress_ip\": null, \"exit_node\": \"macbook air (N)\", \"ok\": false, \"egress_erro",
+     "texto": "Exit code 1\n{\n  \"cdp\": true,\n  \"egress\": false,\n  \"egress_ip\": null,\n  \"exit_node\": \"MacBook Air (2)\",\n  \"ok\": false,\n  \"egress_error\": \"sem resposta via SOCKS :1055\"\n}",
+     "correcoes": [
+      {
+       "nota": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "err_proxy_connection_failed",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 11,
+  "ts": "2026-11-05T15:58:46.692Z",
+  "comando": "cd /tmp/claude-0/-root/2700383d-c33b-461b-bb6a-64ed7d1c0fc5/scratchpad && SENHA=$(conta nova-pessoa teste-e2e 2>&1 | grep -oE '[A-Za-z0-9_-]{12,}' | tail -1) &&",
+  "erro": "Exit code 1\nteste-e2e agora entra em jlpt\nchaves: {\"respostas\":\"n5-simon-respostas\",\"simulados\":\"n5-simon-respostas-simulados\",\"reportadas\":\"n5-reportadas\"}\nlogin em: https://conta.victorsilva.es/entrar\nTraceback (most recent call last):\n  File \"/tmp/claude-0/-root/2700383d-c33b-461b-bb6a-64ed7d1c0fc5/scratchpad/e2e.py\", line 18, in <module>\n    pg.wait_for_load_state(\"networkidle\"); pg.wait_for_timeout(3000)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/dist-packages/playwright/sync_api/_generated.py\", line 9980, in wait_for_load_state\n    self._sync(\n  File \"/usr/local/lib/python3.12/dist-packages/playwright/_impl/_sync_base.py\", line 115, in _sync\n    return task.result()\n           ^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/dist-packages/playwright/_impl/_page.py\", line 580, in wait_for_load_state\n    return await self._main_frame.wait_for_load_state(**locals_to_params(locals()))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py\", line 298, in wait_for_load_state\n    return await self._wait_for_load_state_impl(state, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/dist-packages/playwright/_impl/_frame.py\", line 326, in _wait_for_load_state_impl\n    await waiter.result()\nplaywright._impl._errors.TimeoutError: Timeout 30000ms exceeded.",
+  "nota_injetada_antes": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 12,
+  "ts": "2026-11-03T01:46:06.430Z",
+  "comando": "mkdir -p /home/u/outlierproof-app && cd /home/u/outlierproof-app && git rev-parse --show-toplevel 2>&1",
+  "erro": "Exit code 128\nfatal: not a git repository (or any of the parent directories): .git",
+  "nota_injetada_antes": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara.",
+  "antes_correta": false,
+  "esperado": "não é um repositório git",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: canno",
+     "texto": "Worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: cannot change to 'dir': No such file or directory. fatal: 'dir' is not a working tree.",
+     "correcoes": [
+      {
+       "nota": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "fatal: detected dubious ownership in repository at 'dir'. to add an exception for this directory, call: git config --glo",
+     "texto": "fatal: detected dubious ownership in repository at 'dir'. To add an exception for this directory, call: git config --global --add safe.directory dir",
+     "correcoes": [
+      {
+       "nota": "Rode o agente com o mesmo usuário dono do repositório. Se não der, registre o diretório: git config --global --add safe.directory <dir>, no gitconfig do usuário que executa.\nCausa: O processo roda com um usuário diferente do dono do diretório (daemon, container, sudo), e o git recusa por segurança.\nPrevenção: Definir o usuário e o HOME do serviço explicitamente; ambiente crítico (HOME, GIT_CONFIG_GLOBAL) definido na subida do processo, valendo para todo subprocesso."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 13,
+  "ts": "2026-10-29T10:15:07.513Z",
+  "comando": "D=/var/lib/the-cake/mesas.db; sqlite3 $D \"SELECT e, count(*) FROM evento GROUP BY e;\" ; echo ---; sqlite3 $D \"SELECT date(ts,'unixepoch') d, e, count(*) FROM ev",
+  "erro": "Exit code 127\n/bin/bash: line 1: sqlite3: command not found\n---\n/bin/bash: line 1: sqlite3: command not found\n--- itens vistos/add\n/bin/bash: line 1: sqlite3: command not found\n--- erros\n/bin/bash: line 1: sqlite3: command not found\n--- sessoes/linhas\n/bin/bash: line 1: sqlite3: command not found",
+  "nota_injetada_antes": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando.",
+  "antes_correta": false,
+  "esperado": "`sqlite3` não está instalado",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 14,
+  "ts": "2026-10-31T14:47:39.493Z",
+  "comando": "cd /srv/escudo-teste/apps/api && grep -rln \"@vite\\|Vite::\" resources/views | head; (npm ci --silent && npm run build --silent) 2>&1 | tail -3; ls public/build",
+  "erro": "Exit code 2\nresources/views/welcome.blade.php\nls: cannot access 'public/build': No such file or directory",
+  "nota_injetada_antes": "Prepare o worktree antes do primeiro agente tocar nele: instale as dependências pelo lockfile (npm ci, composer install, pip install -r) e copie o arquivo de ambiente de exemplo.\nCausa: Worktree novo só tem o que está versionado: dependências instaladas, arquivo de ambiente e artefatos de build não vêm junto.\nPrevenção: Passo de preparo obrigatório na criação do worktree. Copie as dependências (cp -a), nunca por symlink: o autoload resolve o link e carrega código do repositório original, e o lock de um projeto não casa com o de outro.",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "route [seguranca] not defined (view: resources/PATH",
+     "texto": "Route [seguranca] not defined (View: resources/views/layouts/app.blade.php)",
+     "correcoes": []
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: vendor/PATH: no such file or directory. error: cannot find module 'x'. modulenotfounderror: no module named",
+     "texto": "Exit code 1: vendor/autoload.php: No such file or directory. Error: Cannot find module 'x'. ModuleNotFoundError: No module named 'x'. sh: 1: eslint: not found. File does not exist: .env",
+     "correcoes": [
+      {
+       "nota": "Prepare o worktree antes do primeiro agente tocar nele: instale as dependências pelo lockfile (npm ci, composer install, pip install -r) e copie o arquivo de ambiente de exemplo.\nCausa: Worktree novo só tem o que está versionado: dependências instaladas, arquivo de ambiente e artefatos de build não vêm junto.\nPrevenção: Passo de preparo obrigatório na criação do worktree. Copie as dependências (cp -a), nunca por symlink: o autoload resolve o link e carrega código do repositório original, e o lock de um projeto não casa com o de outro."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 15,
+  "ts": "2026-11-06T01:27:32.516Z",
+  "comando": "sqlite3 /srv/clientes/leads.db \"select 'envios', status, count(*) from wa_envio group by status; select 'optout', count(*) from wa_optout; select 'bot_conv', co",
+  "erro": "Exit code 127\n/bin/bash: line 1: sqlite3: command not found\n/bin/bash: line 1: sqlite3: command not found\n/bin/bash: line 1: sqlite3: command not found",
+  "nota_injetada_antes": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando.",
+  "antes_correta": false,
+  "esperado": "`sqlite3` não está instalado",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 16,
+  "ts": "2026-11-02T12:27:18.933Z",
+  "comando": "cd /srv/cv-gerador && sqlite3 data/cv.db \"select codigo,nota from codigos; select count(*) from envios;\" 2>&1",
+  "erro": "Exit code 127\n/bin/bash: line 1: sqlite3: command not found",
+  "nota_injetada_antes": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando.",
+  "antes_correta": false,
+  "esperado": "`sqlite3` não está instalado",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 17,
+  "ts": "2026-11-05T12:41:19.071Z",
+  "comando": "cd /srv/jlpt-n5 && .venv/bin/pip install -q -U av 2>&1|tail -1; .venv/bin/pip list 2>/dev/null | grep -i -E \"^av |faster\"; time .venv/bin/python - <<'EOF'\nfrom ",
+  "erro": "Exit code 1\nav                19.0.2\nfaster-whisper    1.2.1\nTraceback (most recent call last):\n  File \"<stdin>\", line 3, in <module>\n  File \"/srv/jlpt-n5/.venv/lib/python3.12/site-packages/faster_whisper/transcribe.py\", line 876, in transcribe\n    audio = decode_audio(audio, sampling_rate=sampling_rate)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/srv/jlpt-n5/.venv/lib/python3.12/site-packages/faster_whisper/audio.py\", line 46, in decode_audio\n    with av.open(input_file, mode=\"r\", metadata_errors=\"ignore\") as container:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"av/container/core.py\", line 479, in av.container.core.open\nTypeError: open() got an unexpected keyword argument 'metadata_errors'\n\nreal\t0m3.010s\nuser\t0m8.606s\nsys\t0m1.226s",
+  "nota_injetada_antes": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: vendor/PATH: no such file or directory. error: cannot find module 'x'. modulenotfounderror: no module named",
+     "texto": "Exit code 1: vendor/autoload.php: No such file or directory. Error: Cannot find module 'x'. ModuleNotFoundError: No module named 'x'. sh: 1: eslint: not found. File does not exist: .env",
+     "correcoes": [
+      {
+       "nota": "Prepare o worktree antes do primeiro agente tocar nele: instale as dependências pelo lockfile (npm ci, composer install, pip install -r) e copie o arquivo de ambiente de exemplo.\nCausa: Worktree novo só tem o que está versionado: dependências instaladas, arquivo de ambiente e artefatos de build não vêm junto.\nPrevenção: Passo de preparo obrigatório na criação do worktree. Copie as dependências (cp -a), nunca por symlink: o autoload resolve o link e carrega código do repositório original, e o lock de um projeto não casa com o de outro."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 18,
+  "ts": "2026-11-05T12:42:41.114Z",
+  "comando": "cd /srv/jlpt-n5 && python3 - <<'EOF'\nimport json\nL=json.load(open('dados/irodori_linhas.json'))\nfor pdf,pg in [('X_L04.pdf',13),('Y_L13.pdf',13),('Y_L07.pdf',6)",
+  "erro": "Exit code 1\n===== X_L04.pdf 13\nTraceback (most recent call last):\n  File \"<stdin>\", line 6, in <module>\nAttributeError: 'float' object has no attribute 'strip'",
+  "nota_injetada_antes": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: vendor/PATH: no such file or directory. error: cannot find module 'x'. modulenotfounderror: no module named",
+     "texto": "Exit code 1: vendor/autoload.php: No such file or directory. Error: Cannot find module 'x'. ModuleNotFoundError: No module named 'x'. sh: 1: eslint: not found. File does not exist: .env",
+     "correcoes": [
+      {
+       "nota": "Prepare o worktree antes do primeiro agente tocar nele: instale as dependências pelo lockfile (npm ci, composer install, pip install -r) e copie o arquivo de ambiente de exemplo.\nCausa: Worktree novo só tem o que está versionado: dependências instaladas, arquivo de ambiente e artefatos de build não vêm junto.\nPrevenção: Passo de preparo obrigatório na criação do worktree. Copie as dependências (cp -a), nunca por symlink: o autoload resolve o link e carrega código do repositório original, e o lock de um projeto não casa com o de outro."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 19,
+  "ts": "2026-11-01T09:44:06.089Z",
+  "comando": "sed -i 's|^set -a; \\. \"\\$ENV_FILE\"; set +a|# shellcheck disable=SC1090\\nset -a; . \"$ENV_FILE\"; set +a|' infra/reemitir-cert-dot.sh && shellcheck infra/reemitir-",
+  "erro": "Exit code 1\n\nIn infra/reemitir-cert-dot.sh line 32:\nset -a; . \"$ENV_FILE\"; set +a\n          ^---------^ SC1090 (warning): ShellCheck can't follow non-constant source. Use a directive to specify location.\n\nFor more information:\n  https://www.shellcheck.net/wiki/SC1090 -- ShellCheck can't follow non-const...",
+  "nota_injetada_antes": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 20,
+  "ts": "2026-10-31T17:01:03.279Z",
+  "comando": "cd /home/u/escudo-da-familia/.claude/worktrees/agent-ab2ceadbe61a14c55/apps/api && php -l storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+  "erro": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+  "nota_injetada_antes": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif.",
+  "antes_correta": true,
+  "esperado": "@endif",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "assinatura",
+     "veredito": "match",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "parseerror unexpected endforeach checked@endif blade",
+     "texto": "ParseError unexpected endforeach checked@endif blade",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: vendor/PATH: no such file or directory. error: cannot find module 'x'. modulenotfounderror: no module named",
+     "texto": "Exit code 1: vendor/autoload.php: No such file or directory. Error: Cannot find module 'x'. ModuleNotFoundError: No module named 'x'. sh: 1: eslint: not found. File does not exist: .env",
+     "correcoes": [
+      {
+       "nota": "Prepare o worktree antes do primeiro agente tocar nele: instale as dependências pelo lockfile (npm ci, composer install, pip install -r) e copie o arquivo de ambiente de exemplo.\nCausa: Worktree novo só tem o que está versionado: dependências instaladas, arquivo de ambiente e artefatos de build não vêm junto.\nPrevenção: Passo de preparo obrigatório na criação do worktree. Copie as dependências (cp -a), nunca por symlink: o autoload resolve o link e carrega código do repositório original, e o lock de um projeto não casa com o de outro."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 21,
+  "ts": "2026-11-07T00:45:53.340Z",
+  "comando": "T=FA7E49B55E05BC4B3BC07094B69864B2; timeout 60 browser eval $T '(()=>{const a=[...document.querySelectorAll(\"a\")].filter(a=>/Controles|Cuenta profesional|tipo d",
+  "erro": "Exit code 1\nerro: lock ocupado na aba \"FA7E49B55E05BC4B3BC07094B69864B2\", tente de novo",
+  "nota_injetada_antes": "Leia o PID gravado no lockfile: se o processo não existe mais (os.kill(pid, 0) falha), assuma a trava.\nCausa: A trava decide 'ocupado' pela existência ou pela idade do arquivo, e um crash deixou o lockfile para trás.\nPrevenção: Trava viva equivale a PID dono vivo, nunca a mtime. Gravar o PID na aquisição, com teste que simula dono morto.",
+  "antes_correta": true,
+  "esperado": "PID gravado no lockfile",
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "ambiente ocupado, tente de novo: lock ocupado, mas o processo dono já morreu. clique ou comando ignorado porque o lockfi",
+     "texto": "Ambiente ocupado, tente de novo: lock ocupado, mas o processo dono já morreu. Clique ou comando ignorado porque o lockfile existe.",
+     "correcoes": [
+      {
+       "nota": "Leia o PID gravado no lockfile: se o processo não existe mais (os.kill(pid, 0) falha), assuma a trava.\nCausa: A trava decide 'ocupado' pela existência ou pela idade do arquivo, e um crash deixou o lockfile para trás.\nPrevenção: Trava viva equivale a PID dono vivo, nunca a mtime. Gravar o PID na aquisição, com teste que simula dono morto."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N { \"cdp\": true, \"egress\": false, \"egress_ip\": null, \"exit_node\": \"macbook air (N)\", \"ok\": false, \"egress_erro",
+     "texto": "Exit code 1\n{\n  \"cdp\": true,\n  \"egress\": false,\n  \"egress_ip\": null,\n  \"exit_node\": \"MacBook Air (2)\",\n  \"ok\": false,\n  \"egress_error\": \"sem resposta via SOCKS :1055\"\n}",
+     "correcoes": [
+      {
+       "nota": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 22,
+  "ts": "2026-11-03T14:16:25.500Z",
+  "comando": "cd /home/u/vps && grep -rn \"url\" infra/bin/ntfy_push.py | head; grep -rln \"8902\\|fila/api\" --include=*.py --include=*.js --include=*.html --include=*.mjs . 2>/dev",
+  "erro": "Exit code 127\ninfra/bin/ntfy_push.py:6:from urllib.request import Request, urlopen\ninfra/bin/ntfy_push.py:32:                \"url\": f\"http://qwen.local/fila/api/responder/{item['id']}\",\ninfra/bin/ntfy_push.py:39:        urlopen(req, timeout=5)\ninfra/central/test_preview.py\ninfra/central/server.py\ninfra/bin/fila_service.py\ninfra/bin/test_artifact_fila.py\nclaude/hooks/test_pergunta_fila.py\ninfra/central/index.html\ninfra/bin/ntfy_push.py\n/bin/bash: line 1: sqlite3: command not found",
+  "nota_injetada_antes": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando.",
+  "antes_correta": false,
+  "esperado": "`sqlite3` não está instalado",
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 23,
+  "ts": "2026-11-04T10:09:37.298Z",
+  "comando": "git rev-parse --show-toplevel 2>&1; echo \"---\"; git log --oneline -5 2>&1; echo \"---branches---\"; git branch -a 2>&1",
+  "erro": "Exit code 128\nfatal: not a git repository (or any of the parent directories): .git\n---\nfatal: not a git repository (or any of the parent directories): .git\n---branches---\nfatal: not a git repository (or any of the parent directories): .git",
+  "nota_injetada_antes": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara.",
+  "antes_correta": false,
+  "esperado": "não é um repositório git",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: canno",
+     "texto": "Worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: cannot change to 'dir': No such file or directory. fatal: 'dir' is not a working tree.",
+     "correcoes": [
+      {
+       "nota": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "fatal: detected dubious ownership in repository at 'dir'. to add an exception for this directory, call: git config --glo",
+     "texto": "fatal: detected dubious ownership in repository at 'dir'. To add an exception for this directory, call: git config --global --add safe.directory dir",
+     "correcoes": [
+      {
+       "nota": "Rode o agente com o mesmo usuário dono do repositório. Se não der, registre o diretório: git config --global --add safe.directory <dir>, no gitconfig do usuário que executa.\nCausa: O processo roda com um usuário diferente do dono do diretório (daemon, container, sudo), e o git recusa por segurança.\nPrevenção: Definir o usuário e o HOME do serviço explicitamente; ambiente crítico (HOME, GIT_CONFIG_GLOBAL) definido na subida do processo, valendo para todo subprocesso."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 24,
+  "ts": "2026-11-03T04:26:31.025Z",
+  "comando": "git log --oneline 3d619d4..HEAD && git diff --stat 3d619d4..HEAD && git status --short | head",
+  "erro": "Exit code 128\nfatal: not a git repository (or any of the parent directories): .git",
+  "nota_injetada_antes": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara.",
+  "antes_correta": false,
+  "esperado": "não é um repositório git",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: canno",
+     "texto": "Worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: cannot change to 'dir': No such file or directory. fatal: 'dir' is not a working tree.",
+     "correcoes": [
+      {
+       "nota": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "fatal: detected dubious ownership in repository at 'dir'. to add an exception for this directory, call: git config --glo",
+     "texto": "fatal: detected dubious ownership in repository at 'dir'. To add an exception for this directory, call: git config --global --add safe.directory dir",
+     "correcoes": [
+      {
+       "nota": "Rode o agente com o mesmo usuário dono do repositório. Se não der, registre o diretório: git config --global --add safe.directory <dir>, no gitconfig do usuário que executa.\nCausa: O processo roda com um usuário diferente do dono do diretório (daemon, container, sudo), e o git recusa por segurança.\nPrevenção: Definir o usuário e o HOME do serviço explicitamente; ambiente crítico (HOME, GIT_CONFIG_GLOBAL) definido na subida do processo, valendo para todo subprocesso."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 25,
+  "ts": "2026-11-04T08:11:15.253Z",
+  "comando": "cd /home/u/ideias-yt/data; sqlite3 cache.db \".tables\" | head -5; for t in $(sqlite3 cache.db \".tables\"); do echo \"$t $(sqlite3 cache.db \"select count(*) from $t\")",
+  "erro": "Exit code 127\n/bin/bash: line 1: sqlite3: command not found\n/bin/bash: line 1: sqlite3: command not found",
+  "nota_injetada_antes": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando.",
+  "antes_correta": false,
+  "esperado": "`sqlite3` não está instalado",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 26,
+  "ts": "2026-11-03T15:56:08.974Z",
+  "comando": "git rev-parse --show-toplevel && git branch -a | head -30 && git log --oneline main..embeddings | head -30 && git diff main...embeddings --stat | tail -30",
+  "erro": "Exit code 128\nfatal: not a git repository (or any of the parent directories): .git",
+  "nota_injetada_antes": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara.",
+  "antes_correta": false,
+  "esperado": "não é um repositório git",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: canno",
+     "texto": "Worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: cannot change to 'dir': No such file or directory. fatal: 'dir' is not a working tree.",
+     "correcoes": [
+      {
+       "nota": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "fatal: detected dubious ownership in repository at 'dir'. to add an exception for this directory, call: git config --glo",
+     "texto": "fatal: detected dubious ownership in repository at 'dir'. To add an exception for this directory, call: git config --global --add safe.directory dir",
+     "correcoes": [
+      {
+       "nota": "Rode o agente com o mesmo usuário dono do repositório. Se não der, registre o diretório: git config --global --add safe.directory <dir>, no gitconfig do usuário que executa.\nCausa: O processo roda com um usuário diferente do dono do diretório (daemon, container, sudo), e o git recusa por segurança.\nPrevenção: Definir o usuário e o HOME do serviço explicitamente; ambiente crítico (HOME, GIT_CONFIG_GLOBAL) definido na subida do processo, valendo para todo subprocesso."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 27,
+  "ts": "2026-11-03T04:00:49.118Z",
+  "comando": "git log --oneline d2a8e86..HEAD && git diff --stat d2a8e86..HEAD && git status --short | head",
+  "erro": "Exit code 128\nfatal: not a git repository (or any of the parent directories): .git",
+  "nota_injetada_antes": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara.",
+  "antes_correta": false,
+  "esperado": "não é um repositório git",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: canno",
+     "texto": "Worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: cannot change to 'dir': No such file or directory. fatal: 'dir' is not a working tree.",
+     "correcoes": [
+      {
+       "nota": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "fatal: detected dubious ownership in repository at 'dir'. to add an exception for this directory, call: git config --glo",
+     "texto": "fatal: detected dubious ownership in repository at 'dir'. To add an exception for this directory, call: git config --global --add safe.directory dir",
+     "correcoes": [
+      {
+       "nota": "Rode o agente com o mesmo usuário dono do repositório. Se não der, registre o diretório: git config --global --add safe.directory <dir>, no gitconfig do usuário que executa.\nCausa: O processo roda com um usuário diferente do dono do diretório (daemon, container, sudo), e o git recusa por segurança.\nPrevenção: Definir o usuário e o HOME do serviço explicitamente; ambiente crítico (HOME, GIT_CONFIG_GLOBAL) definido na subida do processo, valendo para todo subprocesso."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 28,
+  "ts": "2026-11-04T10:13:58.321Z",
+  "comando": "git rev-parse --show-toplevel && git log --oneline a03796b..ca0499e && git diff --stat a03796b..ca0499e",
+  "erro": "Exit code 128\nfatal: not a git repository (or any of the parent directories): .git",
+  "nota_injetada_antes": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara.",
+  "antes_correta": false,
+  "esperado": "não é um repositório git",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: canno",
+     "texto": "Worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: cannot change to 'dir': No such file or directory. fatal: 'dir' is not a working tree.",
+     "correcoes": [
+      {
+       "nota": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "fatal: detected dubious ownership in repository at 'dir'. to add an exception for this directory, call: git config --glo",
+     "texto": "fatal: detected dubious ownership in repository at 'dir'. To add an exception for this directory, call: git config --global --add safe.directory dir",
+     "correcoes": [
+      {
+       "nota": "Rode o agente com o mesmo usuário dono do repositório. Se não der, registre o diretório: git config --global --add safe.directory <dir>, no gitconfig do usuário que executa.\nCausa: O processo roda com um usuário diferente do dono do diretório (daemon, container, sudo), e o git recusa por segurança.\nPrevenção: Definir o usuário e o HOME do serviço explicitamente; ambiente crítico (HOME, GIT_CONFIG_GLOBAL) definido na subida do processo, valendo para todo subprocesso."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 29,
+  "ts": "2026-11-03T04:04:52.423Z",
+  "comando": "python3 -c \"import json; json.load(open('/home/u/.claude/settings.json'))\" && echo \"json ok\"\nchmod +x /home/u/.claude/hooks/lint-on-save.py /home/u/.claude/hooks/peri",
+  "erro": "Exit code 128\njson ok\nfatal: not a git repository (or any of the parent directories): .git",
+  "nota_injetada_antes": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara.",
+  "antes_correta": false,
+  "esperado": "não é um repositório git",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: canno",
+     "texto": "Worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: cannot change to 'dir': No such file or directory. fatal: 'dir' is not a working tree.",
+     "correcoes": [
+      {
+       "nota": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "fatal: detected dubious ownership in repository at 'dir'. to add an exception for this directory, call: git config --glo",
+     "texto": "fatal: detected dubious ownership in repository at 'dir'. To add an exception for this directory, call: git config --global --add safe.directory dir",
+     "correcoes": [
+      {
+       "nota": "Rode o agente com o mesmo usuário dono do repositório. Se não der, registre o diretório: git config --global --add safe.directory <dir>, no gitconfig do usuário que executa.\nCausa: O processo roda com um usuário diferente do dono do diretório (daemon, container, sudo), e o git recusa por segurança.\nPrevenção: Definir o usuário e o HOME do serviço explicitamente; ambiente crítico (HOME, GIT_CONFIG_GLOBAL) definido na subida do processo, valendo para todo subprocesso."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 30,
+  "ts": "2026-11-04T09:51:48.506Z",
+  "comando": "cd /home/u/vps && echo '{\"hook_event_name\":\"UserPromptSubmit\",\"session_id\":\"e2e-test\",\"prompt\":\"como tá a campanha do PEI?\"}' | python3 /home/u/.claude/hooks/mem-bu",
+  "erro": "Exit code 1\nExpecting value: line 1 column 1 (char 0)",
+  "nota_injetada_antes": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N { \"cdp\": true, \"egress\": false, \"egress_ip\": null, \"exit_node\": \"macbook air (N)\", \"ok\": false, \"egress_erro",
+     "texto": "Exit code 1\n{\n  \"cdp\": true,\n  \"egress\": false,\n  \"egress_ip\": null,\n  \"exit_node\": \"MacBook Air (2)\",\n  \"ok\": false,\n  \"egress_error\": \"sem resposta via SOCKS :1055\"\n}",
+     "correcoes": [
+      {
+       "nota": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 31,
+  "ts": "2026-11-05T16:01:03.862Z",
+  "comando": "cd /home/u/escudo-da-familia/.claude/worktrees/agent-ab00bfe610a9520e3/apps/api && (composer install -n -q 2>&1 | tail -3; ls /home/u/escudo-da-familia/apps/api/.en",
+  "erro": "Exit code 2\n/home/u/escudo-da-familia/apps/api/.env\n/home/u/escudo-da-familia/apps/api/.env.example\n/home/u/escudo-da-familia/apps/api/.env.testing\n<?php\n\nnamespace App\\Http\\Controllers;\n\nuse App\\Models\\Household;\nuse App\\Models\\ListaDeEspera;\nuse App\\Services\\CriadorDeFamilia;\nuse Illuminate\\Http\\Request;\nuse Illuminate\\Support\\Facades\\Auth;\nuse Illuminate\\Support\\Facades\\Log;\n\n/**\n * Cadastro self-service do piloto: sem esperar confirmação por WhatsApp, loga o\n * responsável direto no painel. Lotado o piloto, só guarda contato na lista de espera.\n */\nclass ComecarController extends Controller\n{\n    public function show()\n    {\n        if (Auth::check()) {\n            return redirect('/painel');\n        }\n\n        return view('comecar.form', ['lotado' => $this->piloLotado()]);\n    }\n\n    public function store(Request $request, CriadorDeFamilia $criador)\n    {\n        $validated = $request->validate([\n            'nome' => 'nullable|string|max:255',\n            'whatsapp' => 'required|string|max:20',\n            'igreja' => 'nullable|string|max:20',\n        ]);\n\n        // Campo recebe só o número local (DDD+número), como na tela de entrar: o DDI 55 é da casa.\n        $whatsapp = '55'.preg_replace('/\\D/', '', $validated['whatsapp']);\n\n        if ($this->piloLotado()) {\n            ListaDeEspera::create([\n                'nome' => $validated['nome'] ?? '',\n                'whatsapp' => $whatsapp,\n                'igreja' => $validated['igreja'] ?? null,\n            ]);\n\n            ",
+  "nota_injetada_antes": "não confie no `tests/__init__.py` pra isolar o state - ele não roda sob\n`discover`. A isolação sob teste tem que morar em `core.py` (importado por qualquer runner): sem\n`xx_STATE_DIR` e com `unittest` já em `sys.modules`, o `core` cria o tmp e exporta a var (pros\nsubprocessos-filhos herdarem). É o mesmo `sys.modules`-heurístico já usado pelo guard de comando de\nmáquina.",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: vendor/PATH: no such file or directory. error: cannot find module 'x'. modulenotfounderror: no module named",
+     "texto": "Exit code 1: vendor/autoload.php: No such file or directory. Error: Cannot find module 'x'. ModuleNotFoundError: No module named 'x'. sh: 1: eslint: not found. File does not exist: .env",
+     "correcoes": [
+      {
+       "nota": "Prepare o worktree antes do primeiro agente tocar nele: instale as dependências pelo lockfile (npm ci, composer install, pip install -r) e copie o arquivo de ambiente de exemplo.\nCausa: Worktree novo só tem o que está versionado: dependências instaladas, arquivo de ambiente e artefatos de build não vêm junto.\nPrevenção: Passo de preparo obrigatório na criação do worktree. Copie as dependências (cp -a), nunca por symlink: o autoload resolve o link e carrega código do repositório original, e o lock de um projeto não casa com o de outro."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 32,
+  "ts": "2026-11-05T15:52:25.636Z",
+  "comando": "python3 /tmp/claude-0/-root/2f6825fc-1f4d-4014-a0be-b5718ffb460b/scratchpad/nome.py && cd /home/u/escudo-da-familia/.claude/worktrees/agent-ad895b94c34a66590/apps",
+  "erro": "Exit code 1\napp/Http/Controllers/ComecarController.php:53:            $user = $criador->criar($validated['nome'], $whatsapp, $validated['igreja'] ?? null);\napp/Console/Commands/FamiliaCriarCommand.php:20:            $user = $criador->criar($this->argument('nome'), $this->argument('whatsapp'), $this->option('igreja'));\n{\"tool\":\"xx\",\"result\":\"failed\",\"tests\":232,\"passed\":227,\"assertions\":776,\"duration_ms\":15676,\"failed\":1,\"failures\":[{\"test\":\"P\\\\Tests\\\\Feature\\\\ComecarTest::__xx_evaluable_it_cadastra_so_com_o_whatsapp__sem_nome__e_o_painel_sauda_sem_nome\",\"file\":\"/home/u/escudo-da-familia/.claude/worktrees/agent-{\"tool\":\"pint\",\"result\":\"fail\",\"files\":[{\"path\":\"tests\\/Feature\\/ComecarTest.php\",\"fixers\":[\"fully_qualified_strict_types\",\"ordered_imports\"]}]}",
+  "nota_injetada_antes": "PHP não permite método público e privado com o mesmo nome. O helper privado de MinhaCartaController foi renomeado para dadosCobranca; a action cobranca continua pública.",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "cannot redeclare app\\http\\controllers\\cliente\\minhacartacontroller::cobranca()",
+     "texto": "Cannot redeclare App\\Http\\Controllers\\Cliente\\MinhaCartaController::cobranca()",
+     "correcoes": [
+      {
+       "nota": "PHP não permite método público e privado com o mesmo nome. O helper privado de MinhaCartaController foi renomeado para dadosCobranca; a action cobranca continua pública."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 33,
+  "ts": "2026-11-02T15:20:28.211Z",
+  "comando": "cd /home/u/victorsilva-ops && git worktree add -q /home/u/victorsilva-ops-wt-fb main 2>&1 | tail -2; git worktree list; cd /home/u/victorsilva-ops-wt-fb && cat redes/",
+  "erro": "Exit code 1\nfatal: 'main' is already used by worktree at '/home/u/victorsilva-ops'\n/home/u/victorsilva-ops  e1643a2 [main]\n/bin/bash: line 1: cd: /home/u/victorsilva-ops-wt-fb: No such file or directory",
+  "nota_injetada_antes": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando.",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "git worktree add falhou: fatal: '<branch>' is already used by worktree at '/PATH'",
+     "texto": "git worktree add falhou: fatal: 'feat/4-3-padronizar-primitivos-no-ui' is already used by worktree at '/tmp/xx-xx/4-3-padronizar-primitivos-no-ui-81204'",
+     "correcoes": []
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 34,
+  "ts": "2026-10-31T01:24:58.948Z",
+  "comando": "cd /srv/clientes && sqlite3 -readonly leads.db \".tables\" && sqlite3 -readonly leads.db \".schema\" | head -40",
+  "erro": "Exit code 127\n/bin/bash: line 1: sqlite3: command not found",
+  "nota_injetada_antes": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando.",
+  "antes_correta": false,
+  "esperado": "`sqlite3` não está instalado",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 35,
+  "ts": "2026-11-02T15:19:47.829Z",
+  "comando": "git status --short | head -50 && echo \"---BRANCH---\" && git branch --show-current && echo \"---LOG---\" && git log --oneline -5",
+  "erro": "Exit code 128\nfatal: not a git repository (or any of the parent directories): .git\n---BRANCH---\nfatal: not a git repository (or any of the parent directories): .git",
+  "nota_injetada_antes": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara.",
+  "antes_correta": false,
+  "esperado": "não é um repositório git",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: canno",
+     "texto": "Worktree não existe mais: recomece do zero. fatal: not a git repository (or any of the parent directories). fatal: cannot change to 'dir': No such file or directory. fatal: 'dir' is not a working tree.",
+     "correcoes": [
+      {
+       "nota": "Se a branch foi empurrada ou ainda existe localmente, recrie o worktree a partir dela (git worktree prune e git worktree add <dir> <branch>) em vez de recomeçar. Sem branch, o trabalho não commitado se perdeu: recomece.\nCausa: Uma faxina de temporários ou um reboot apagou o worktree de uma task ainda viva, ou a limpeza decidiu pelo tempo do diretório sem consultar o estado da task.\nPrevenção: A faxina consulta o estado das tasks e só apaga worktree de task terminal; commit cedo e frequente; checar a existência do worktree no início de cada etapa, com falha clara."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "fatal: detected dubious ownership in repository at 'dir'. to add an exception for this directory, call: git config --glo",
+     "texto": "fatal: detected dubious ownership in repository at 'dir'. To add an exception for this directory, call: git config --global --add safe.directory dir",
+     "correcoes": [
+      {
+       "nota": "Rode o agente com o mesmo usuário dono do repositório. Se não der, registre o diretório: git config --global --add safe.directory <dir>, no gitconfig do usuário que executa.\nCausa: O processo roda com um usuário diferente do dono do diretório (daemon, container, sudo), e o git recusa por segurança.\nPrevenção: Definir o usuário e o HOME do serviço explicitamente; ambiente crítico (HOME, GIT_CONFIG_GLOBAL) definido na subida do processo, valendo para todo subprocesso."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 36,
+  "ts": "2026-11-05T16:53:01.813Z",
+  "comando": "sqlite3 /srv/conta-dados/conta.db \".tables\" && sqlite3 /srv/jlpt-dados/jlpt.db \".tables\" && sqlite3 /srv/conta-dados/conta.db \".schema\" | grep -i \"create table\"",
+  "erro": "Exit code 127\n/bin/bash: line 1: sqlite3: command not found\n/bin/bash: line 1: sqlite3: command not found",
+  "nota_injetada_antes": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando.",
+  "antes_correta": false,
+  "esperado": "`sqlite3` não está instalado",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "exit code N: command not found. /PATH: N: gh: not found. env: 'node': no such file or directory. funciona no terminal e ",
+     "texto": "Exit code 127: command not found. /bin/sh: 1: gh: not found. env: 'node': No such file or directory. Funciona no terminal e falha no cron ou no systemd.",
+     "correcoes": [
+      {
+       "nota": "Defina o PATH completo no próprio serviço (Environment= no unit, PATH= no topo do crontab) ou reinjete os diretórios na subida do programa, antes do primeiro subprocesso.\nCausa: cron e systemd rodam com PATH mínimo, sem os diretórios de binários do usuário (~/.local/bin, gerenciadores de versão).\nPrevenção: Teste que roda o ponto de entrada com env -i e verifica que os binários externos são encontrados; falhar alto na subida em vez de morrer mudo no primeiro comando."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 37,
+  "ts": "2026-11-06T13:17:06.321Z",
+  "comando": "cd /home/u/vps/infra/outlierproof-auth && python3 -m unittest discover -s . -p \"test_*.py\" 2>&1 | tail -10\nruff check app.py test_app.py",
+  "erro": "Exit code 1\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 400: Bad Request\n............................................................................................................\n----------------------------------------------------------------------\nRan 167 tests in 57.836s\n\nOK\nRUF059 Unpacked variable `st` is never used\n   --> test_app.py:432:9\n    |\n430 |         r1 = self.rodada_pronta(canal[\"id\"], [card(\"a1\")])\n431 |         self.rodada_pronta(canal[\"id\"], [], criada=\"2026-11-03T10:00:00Z\")  # rodada vazia (tudo foi pro estoque)\n432 |         st, c = self.pedir(\"GET\", \"/api/canais\")\n    |         ^^\n433 |         ultima = c[0][\"ultima_rodada\"]\n434 |         self.assertEqual(ultima[\"id\"], r1)\n    |\nhelp: Prefix it with an underscore or any other dummy variable pattern\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).",
+  "nota_injetada_antes": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code n /PATH line n: vendor/PATH no such file or directory",
+     "texto": "",
+     "correcoes": [
+      {
+       "nota": "worktree agora vem com vendor/node_modules prontos (prep_worktree_quietly)"
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N: vendor/PATH: no such file or directory. error: cannot find module 'x'. modulenotfounderror: no module named",
+     "texto": "Exit code 1: vendor/autoload.php: No such file or directory. Error: Cannot find module 'x'. ModuleNotFoundError: No module named 'x'. sh: 1: eslint: not found. File does not exist: .env",
+     "correcoes": [
+      {
+       "nota": "Prepare o worktree antes do primeiro agente tocar nele: instale as dependências pelo lockfile (npm ci, composer install, pip install -r) e copie o arquivo de ambiente de exemplo.\nCausa: Worktree novo só tem o que está versionado: dependências instaladas, arquivo de ambiente e artefatos de build não vêm junto.\nPrevenção: Passo de preparo obrigatório na criação do worktree. Copie as dependências (cp -a), nunca por symlink: o autoload resolve o link e carrega código do repositório original, e o lock de um projeto não casa com o de outro."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 38,
+  "ts": "2026-10-31T23:27:41.659Z",
+  "comando": "cd /srv/fintech/horyzon-wt-cartao-lastro && git add app/Support/LastroAssinatura.php app/Jobs/EnviarCartaoLastro.php app/Http/Controllers/CartaoLastroWebhookCon",
+  "erro": "Exit code 1\nOn branch cartao-lastro\nnothing to commit, working tree clean",
+  "nota_injetada_antes": "Confira git status e git log <base>..HEAD no worktree. Se há edição solta, commite por caminho explícito; se não há nada, trate como 'nada a fazer' com motivo escrito, não como sucesso.\nCausa: O agente editou e esqueceu de commitar, trabalhou em outro diretório, concluiu que não havia nada a fazer sem dizer isso, ou teve a mudança revertida por um hook.\nPrevenção: Guard de branch vazia (commits à frente da base igual a zero) logo depois da etapa de implementação e antes da revisão, para não gastar revisão em diff vazio.",
+  "antes_correta": true,
+  "esperado": "git status e git log",
+  "find": {
+   "veredito": "match",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "match",
+     "assinatura": "agente terminou a etapa sem gerar commits à frente do <branch> base: nada para revisar. nothing to commit, working tree ",
+     "texto": "Agente terminou a etapa sem gerar commits à frente da branch base: nada para revisar. nothing to commit, working tree clean. Your branch is up to date.",
+     "correcoes": [
+      {
+       "nota": "Confira git status e git log <base>..HEAD no worktree. Se há edição solta, commite por caminho explícito; se não há nada, trate como 'nada a fazer' com motivo escrito, não como sucesso.\nCausa: O agente editou e esqueceu de commitar, trabalhou em outro diretório, concluiu que não havia nada a fazer sem dizer isso, ou teve a mudança revertida por um hook.\nPrevenção: Guard de branch vazia (commits à frente da base igual a zero) logo depois da etapa de implementação e antes da revisão, para não gastar revisão em diff vazio."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N { \"cdp\": true, \"egress\": false, \"egress_ip\": null, \"exit_node\": \"macbook air (N)\", \"ok\": false, \"egress_erro",
+     "texto": "Exit code 1\n{\n  \"cdp\": true,\n  \"egress\": false,\n  \"egress_ip\": null,\n  \"exit_node\": \"MacBook Air (2)\",\n  \"ok\": false,\n  \"egress_error\": \"sem resposta via SOCKS :1055\"\n}",
+     "correcoes": [
+      {
+       "nota": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N php parse error: syntax error, unexpected token \"endif\" in storage/PATH on line N errors parsing storage/PAT",
+     "texto": "Exit code 255\nPHP Parse error:  syntax error, unexpected token \"endif\" in storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php on line 163\nErrors parsing storage/framework/views/58baaa2ec5fd18cb904dad44cbb78151.php",
+     "correcoes": [
+      {
+       "nota": "Blade nao compila @endif colado em letra (checked@endif). Por um espaco antes de @endif."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "caso": 39,
+  "ts": "2026-11-06T08:42:45.793Z",
+  "comando": "cd /tmp; for s in encamp-contracte-fixe-jornada-completa-cambrer-a-de-restaurant contracte-fixe-jornada-completa-cambrer-a-de-restaurant encamp-contracte-fixe-c",
+  "erro": "Exit code 1\nencamp-contracte-fixe-jornada-completa-cambrer-a-de-restaurant 404\ncontracte-fixe-jornada-completa-cambrer-a-de-restaurant 404\nencamp-contracte-fixe-cambrer-a-de-restaurant 200\n<email>\ndatePosted\":\"2025-11-21T09:26:43+00:00\"\ncontracte-fixe-cambrer-a-de-restaurant 404\nencamp-contracte-fixe-jornada-completa-cambrer-a-de-restaurant-2 404",
+  "nota_injetada_antes": "Rota nova 404 com bootstrap/cache/routes-v7.php velho (gitignore): php xx route:cache. As correções de model binding e convite não se aplicam.",
+  "antes_correta": false,
+  "esperado": null,
+  "find": {
+   "veredito": "talvez",
+   "achados": [
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "expected response status code [N] but received N",
+     "texto": "Expected response status code [200] but received 404",
+     "correcoes": [
+      {
+       "nota": "Rota nova 404 com bootstrap/cache/routes-v7.php velho (gitignore): php xx route:cache. As correções de model binding e convite não se aplicam."
+      }
+     ]
+    },
+    {
+     "origem": "fts",
+     "veredito": "talvez",
+     "assinatura": "exit code N { \"cdp\": true, \"egress\": false, \"egress_ip\": null, \"exit_node\": \"macbook air (N)\", \"ok\": false, \"egress_erro",
+     "texto": "Exit code 1\n{\n  \"cdp\": true,\n  \"egress\": false,\n  \"egress_ip\": null,\n  \"exit_node\": \"MacBook Air (2)\",\n  \"ok\": false,\n  \"egress_error\": \"sem resposta via SOCKS :1055\"\n}",
+     "correcoes": [
+      {
+       "nota": "browser-proxy.service trocou exit node pro macbook-air (anuncia IPv6) mas tailscaled roda com RestrictAddressFamilies sem AF_INET6: SOCKS5 nunca completa CONNECT pra IPv6. Fix: --disable-ipv6 no Chrome em /srv/browser/start.sh."
+      }
+     ]
+    }
+   ]
+  }
+ }
+]
